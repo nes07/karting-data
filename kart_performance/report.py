@@ -51,7 +51,7 @@ def render(t: pd.DataFrame, fr: Frames, top_n: int, show_all: bool, competitive_
                 f"{_s(r.stoppages_per_1000, 1)}", str(int(r.n_sessions)),
             ])
         return rows
-    H = ["Rank", "Kart", "Effect ±se (s)", f"p(top{top_n})", "Raw median (rank)", "Last 7d median (n)", "Stops/1000 laps", "Sessions"]
+    H = ["Rank", "Kart", "Effect ±se (s)", f"p(top{top_n})", "Raw median (rank)", "Last 7d median (n)", "Stops/1000 laps*", "Sessions"]
 
     top = ranked.head(len(ranked) if show_all else top_n)
     L.append(f"TOP {top_n} KARTS" if not show_all else "ALL RANKED KARTS")
@@ -89,6 +89,8 @@ def render(t: pd.DataFrame, fr: Frames, top_n: int, show_all: bool, competitive_
             f"{r.t:.3f}s ({r.driver_raw}, kart {r.kart}, {r.date})" for r in rej.sort_values("t").head(8).itertuples()))
     if fr.n_besttime_mismatch:
         L.append(f"Note: the API's bestTime field disagreed with the lap list in {fr.n_besttime_mismatch} driver-sessions (e.g. phantom 33.5s / 21.1s 'records'); lap data is used instead.")
+    L.append(f"*Stops = laps over 75s. The API lists the kart a driver FINISHED on, so after a mid-race swap the stop may belong to the kart that was replaced. "
+             f"{fr.n_swap_suspect} driver-sessions had such a stop; laps before the stop are not credited to the listed kart.")
     L.append("Differences between neighbouring karts are often within the ± uncertainty - trust p(top) and the caveats, not exact ranks.")
     return "\n".join(L)
 

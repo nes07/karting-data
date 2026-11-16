@@ -53,12 +53,14 @@ class Frames:
     since: date
     until: date
     n_besttime_mismatch: int = 0   # API bestTime != min(lap list): the lap list wins
+    n_swap_suspect: int = 0        # driver-sessions with a mid-session stop (possible kart swap)
 
 
 def build_frames(days: list[dict], min_lap: float = MIN_VALID_LAP_S) -> Frames:
     lap_rows, ds_rows = [], []
     n_sessions = 0
     mismatch = 0
+    swaps = 0
     for day in days:
         for s in day["sessions"]:
             n_sessions += 1
@@ -69,18 +71,25 @@ def build_frames(days: list[dict], min_lap: float = MIN_VALID_LAP_S) -> Frames:
                 times = [t / 1000 for t in d["laps"]] or ([d["best"] / 1000] if d.get("best") else [])
                 if d["laps"] and d.get("best") and abs(min(d["laps"]) - d["best"]) > 1000:
                     mismatch += 1
+                # The API lists the kart the driver FINISHED on. After a mid-session stop (> STOPPAGE_LAP_S,
+                # not first/last lap) the driver may have been given another kart, so laps up to and
+                # including the stop are not attributed to the listed kart.
+                stop = next((i for i, t in enumerate(times) if 1 <= i < len(times) - 1 and t > STOPPAGE_LAP_S), None)
+                if stop is not None:
+                    swaps += 1
                 for i, t in enumerate(times, 1):
-                    lap_rows.append((day["date"], s["id"], s["name"], s["type"], d["name"], norm_name(d["name"]), int(kart), i, t))
-    laps = pd.DataFrame(lap_rows, columns=["date", "sid", "session", "type", "driver_raw", "driver", "kart", "lap", "t"])
+                    lap_rows.append((day["date"], s["id"], s["name"], s["type"], d["name"], norm_name(d["name"]), int(kart), i, t,
+                                     stop is not None and i - 1 <= stop))
+    laps = pd.DataFrame(lap_rows, columns=["date", "sid", "session", "type", "driver_raw", "driver", "kart", "lap", "t", "pre_swap"])
     if laps.empty:
         empty = pd.DataFrame()
-        return Frames(laps, empty, empty, n_sessions, date.today(), date.today(), mismatch)
+        return Frames(laps, empty, empty, n_sessions, date.today(), date.today(), mismatch, swaps)
     rejected = laps[laps.t < min_lap].copy()
-    valid = laps[laps.t >= min_lap]
+    valid = laps[(laps.t >= min_lap) & ~laps.pre_swap]
     g = valid.groupby(["date", "sid", "session", "type", "driver", "kart"], as_index=False)
     ds = g.agg(best=("t", "min"), n_laps=("t", "size"), driver_raw=("driver_raw", "last"))
     first, last = days[0]["date"], days[-1]["date"]
-    return Frames(laps, ds, rejected, n_sessions, date.fromisoformat(first), date.fromisoformat(last), mismatch)
+    return Frames(laps, ds, rejected, n_sessions, date.fromisoformat(first), date.fromisoformat(last), mismatch, swaps)
 
 
 # ---------------------------------------------------------------------------

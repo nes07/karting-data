@@ -43,6 +43,13 @@ class Frames(unittest.TestCase):
         self.assertEqual(len(fr.rejected), 1)
         self.assertEqual(fr.n_besttime_mismatch, 1)
 
+    def test_laps_before_mid_race_stop_not_credited_to_listed_kart(self):
+        # led on the old kart (37.8 best), 130s stop = kart swap, finished on the listed kart (kart 2)
+        day = _day("2026-11-15", [_session("s1", [_drv("Nico", 2, [39.8, 37.8, 38.1, 130.2, 41.0, 40.5, 40.9])])])
+        fr = metrics.build_frames([day])
+        self.assertAlmostEqual(fr.ds.best.iloc[0], 40.5)          # NOT 37.8
+        self.assertEqual(fr.n_swap_suspect, 1)
+
     def test_missing_kart_or_name_skipped(self):
         day = _day("2026-11-10", [_session("s1", [_drv("A", None, [38.0]), {"name": None, "kart": 3, "pos": 1, "best": 38000, "laps": [38000]}])])
         self.assertTrue(metrics.build_frames([day]).ds.empty)
