@@ -38,6 +38,24 @@ WhatsApp, no messages to anyone, no reminders (that stays on Nico's Mac). The ta
 Drive (never convert it to Google Sheets, and never commit the workbook: this repo is public). Answer in Spanish, short
 and phone-friendly.
 
+### Background (what the tasks are for)
+- GKD is a rental-karting championship of about 35 drivers organised by 7 friends: Adolfo, Vicente, Javier, Juan,
+  Giorgio, Ilyan and Nico. Results and standings are on the site in `web/` (don't touch it for task questions).
+- December 2026 closes the season: the final at Speedpark on Sat 12 Dec (time to be confirmed), then an asado with the
+  awards, where the 2027 season is presented. A "repechaje" at Sportkart390 on Sat 19 Dec is still to be confirmed
+  (their regular event: 28-30 drivers, about 3 hours, 110 mil per person, inverted grid, confirmation and payment up front).
+- 2027: a single category of 20 drivers; those who don't qualify can race as reserves; the entry fee goes up. Four tracks:
+  Speedpark (Mar/Jun/Sep), Eliseo eKarts (Apr/Jul/Oct), km42 Paine (May/Aug/Nov) and Sportkart390 only for the December
+  final, with a mandatory inverted grid. Pre-season: Dec Speedpark, Jan Eliseo, Feb km42.
+- The 20 are picked with a 1000-point index: 350 for Speedpark pace (sessions since 10 May 2026), 150 for 2026
+  attendance (counted from each driver's debut), 250 for Eliseo pace and 250 for km42 pace (pre-season). Within each pace
+  block, the reference time scores full points and each 1% slower loses a fifth, so 5% slower scores zero. Newcomers
+  start from 0, are capped at 850 and need times on 2 of the 3 tracks.
+- Each track has a single contact person on the GKD side (Vicente Speedpark, Nico Eliseo, Javier km42, Giorgio Sportkart390).
+  The value proposition for tracks: a returning group, one contact person, fixed dates, and their name in GKD's on-board
+  reels, photos and website. Eliseo opens in December, so the visit of the 7 can't be earlier.
+- The 2027 slide deck (`marketing/gkd-2027.html`) lives only on Nico's Mac, not in this repo.
+
 ### Tool
 `python organizacion/tareas.py` downloads the file fresh on every call and, for edits, uploads it back in place.
 Needs secrets `GKD_GOOGLE_CREDENTIALS` (service account JSON) and `GKD_TAREAS_FILE_ID`; if they are missing, say so.
