@@ -32,14 +32,19 @@ Answer only; do **not** modify files, commit, push or open PRs for these questio
 
 ## Tareas de la organización GKD (Excel en Drive)
 
-Used for questions like "¿qué tareas tiene Javier?", "¿qué está vencido?" or "marca como lista la del asado", often
-sent from a phone. The task list lives only in a `.xlsx` on Google Drive (never convert it to Google Sheets, and never
-commit the workbook: this repo is public). Answer in Spanish, short and phone-friendly.
+Follow-up only, usually from Nico's phone: "¿qué tareas tiene Javier?", "¿qué está vencido?", "¿de qué se trata esta?",
+"marca como lista la del asado". Two jobs: explain/track tasks, and edit the workbook when asked. Nothing else: no
+WhatsApp, no messages to anyone, no reminders (that stays on Nico's Mac). The task list lives only in a `.xlsx` on Google
+Drive (never convert it to Google Sheets, and never commit the workbook: this repo is public). Answer in Spanish, short
+and phone-friendly.
 
 ### Tool
 `python organizacion/tareas.py` downloads the file fresh on every call and, for edits, uploads it back in place.
 Needs secrets `GKD_GOOGLE_CREDENTIALS` (service account JSON) and `GKD_TAREAS_FILE_ID`; if they are missing, say so.
 - `resumen`: per person, open and overdue counts plus the next deadline.
+- `ver FILA`: one task with its point's context (qué es, por confirmar, detalles, cómo se reparte) and sibling tasks.
+  Use it for "¿de qué se trata?" and explain in your own words why the task exists and what "done" looks like.
+- `contexto [--punto N]`: the 7 points from the "Como funciona" sheet plus the rules for how the 7 decide.
 - `listar [--persona X] [--abiertas] [--vencidas] [--hasta 2026-12-10] [--punto N] [--json]`: each line starts with `[FILA]`.
 - `editar FILA [--done | --no-done] [--estado "Por hacer"|"En curso"|"Listo"] [--fecha "vie 4 dic"|2026-12-04]
   [--responsable X] [--dupla X] [--nota X | --sumar-nota X] [--tarea X] [--ensayo]`
@@ -53,6 +58,6 @@ Needs secrets `GKD_GOOGLE_CREDENTIALS` (service account JSON) and `GKD_TAREAS_FI
   Ilyan, Nico, or "Los 7" (all of them) and "—" (no dupla).
 - Changing a date recomputes "Presentar avance" (last Monday/Thursday check-in before the deadline). The script prints
   an "Ojo" note when the Avances summary sheet would need moving a row by hand; pass it on to the user.
-- The WhatsApp reminder bot runs on Nico's Mac (`organizacion/recordatorios/`), reads Done and the deadlines from the same
-  file, and reminds each task once, two days before. Don't run it from the cloud: there's no WhatsApp session there.
+- Never run anything in `organizacion/recordatorios/` (the WhatsApp bot). It lives on Nico's Mac and picks up Done and
+  date changes from the same file on its own.
 - These are data edits only: don't commit, push or open PRs for task questions.

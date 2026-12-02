@@ -2,6 +2,8 @@
 
     python organizacion/tareas.py listar [--persona Nico] [--abiertas] [--vencidas] [--hasta 2026-12-10] [--punto 3] [--json]
     python organizacion/tareas.py resumen
+    python organizacion/tareas.py ver FILA                  una tarea con el contexto de su punto y sus tareas hermanas
+    python organizacion/tareas.py contexto [--punto 3]      qué es cada punto, quién lo lleva y cómo se decide
     python organizacion/tareas.py editar FILA [--done | --no-done] [--estado "En curso"] [--fecha "vie 4 dic"]
                                           [--responsable X] [--dupla X] [--nota X | --sumar-nota X] [--tarea X] [--ensayo]
     python organizacion/tareas.py agregar --punto 3 --tarea "..." --responsable Juan --fecha 2026-12-09
@@ -367,6 +369,69 @@ def listar(args):
             print(f"      nota: {t['nota']}")
 
 
+def puntos(libro):
+    """Lee de 'Como funciona' qué es cada punto y cómo se reparte: {n: {campo: valor}}."""
+    hoja = libro["Como funciona"]
+    datos, titulos = {}, None
+    for fila in hoja.iter_rows(min_row=1, max_row=hoja.max_row):
+        valores = [c.value for c in fila[1:6]]
+        if valores[0] == "Punto":
+            titulos = valores
+            continue
+        m = re.match(r"(\d+)\.\s*(.+)", str(valores[0] or ""))
+        if titulos and m:
+            punto = datos.setdefault(int(m.group(1)), {"Nombre": m.group(2)})
+            punto.update({t: v for t, v in zip(titulos[1:], valores[1:]) if t and v})
+    return datos
+
+
+def notas_generales(libro):
+    hoja = libro["Como funciona"]
+    inicio = next((r for r in range(1, hoja.max_row + 1) if hoja.cell(r, 2).value == "Cómo opinan los 7"), None)
+    if not inicio:
+        return []
+    return [hoja.cell(r, 2).value for r in range(inicio + 1, hoja.max_row + 1) if hoja.cell(r, 2).value]
+
+
+def mostrar_punto(n, info):
+    print(f"Punto {n}. {info.get('Nombre')}")
+    for campo in ["Fecha clave", "Qué es", "Por confirmar", "Detalles", "Responsable", "Dupla", "Los 7", "Cómo se reparte"]:
+        if info.get(campo):
+            print(f"  {campo}: {info[campo]}")
+
+
+def ver(args):
+    libro = bajar(credenciales(), id_archivo())
+    tareas = leer(libro)
+    t = next((t for t in tareas if t["fila"] == args.fila), None)
+    if not t:
+        sys.exit(f"La fila {args.fila} no es una tarea. Usa `listar` para ver los números.")
+    print(linea(t))
+    for campo, clave in [("Los 7 opinan", "opinan"), ("Presentar avance", "avance"), ("Estado", "estado"), ("Nota", "nota")]:
+        if t[clave]:
+            print(f"  {campo}: {t[clave]}")
+    print()
+    info = puntos(libro).get(t["punto"])
+    if info:
+        mostrar_punto(t["punto"], info)
+    print("\nTareas del mismo punto:")
+    for otra in sorted((o for o in tareas if o["punto"] == t["punto"]), key=lambda o: (o["fecha"] or "9999", o["fila"])):
+        print(("→ " if otra["fila"] == t["fila"] else "  ") + linea(otra))
+
+
+def contexto(args):
+    libro = bajar(credenciales(), id_archivo())
+    for n, info in sorted(puntos(libro).items()):
+        if args.punto and n != args.punto:
+            continue
+        mostrar_punto(n, info)
+        print()
+    if not args.punto:
+        print("Cómo opinan los 7:")
+        for nota in notas_generales(libro):
+            print(f"  - {nota}")
+
+
 def resumen(_args):
     tareas = leer(bajar(credenciales(), id_archivo()))
     abiertas = [t for t in tareas if not t["lista"]]
@@ -394,6 +459,14 @@ def main():
     l.set_defaults(fn=listar)
 
     sub.add_parser("resumen").set_defaults(fn=resumen)
+
+    v = sub.add_parser("ver")
+    v.add_argument("fila", type=int)
+    v.set_defaults(fn=ver)
+
+    c = sub.add_parser("contexto")
+    c.add_argument("--punto", type=int)
+    c.set_defaults(fn=contexto)
 
     e = sub.add_parser("editar")
     e.add_argument("fila", type=int)
