@@ -29,3 +29,30 @@ Answer only; do **not** modify files, commit, push or open PRs for these questio
 - Dates are Chile local time (UTC-3 in season); API `sessionDate` is UTC.
 - Karts run 1-24 (the website dropdown only shows 1-22). Real track floor is ~37.15 s.
 - Cache: `kart_performance/data/days/*.json` (committed). Tests: `python -m unittest discover -s kart_performance/tests -t .`
+
+## Tareas de la organización GKD (Excel en Drive)
+
+Used for questions like "¿qué tareas tiene Javier?", "¿qué está vencido?" or "marca como lista la del asado", often
+sent from a phone. The task list lives only in a `.xlsx` on Google Drive (never convert it to Google Sheets, and never
+commit the workbook: this repo is public). Answer in Spanish, short and phone-friendly.
+
+### Tool
+`python organizacion/tareas.py` downloads the file fresh on every call and, for edits, uploads it back in place.
+Needs secrets `GKD_GOOGLE_CREDENTIALS` (service account JSON) and `GKD_TAREAS_FILE_ID`; if they are missing, say so.
+- `resumen`: per person, open and overdue counts plus the next deadline.
+- `listar [--persona X] [--abiertas] [--vencidas] [--hasta 2026-12-10] [--punto N] [--json]`: each line starts with `[FILA]`.
+- `editar FILA [--done | --no-done] [--estado "Por hacer"|"En curso"|"Listo"] [--fecha "vie 4 dic"|2026-12-04]
+  [--responsable X] [--dupla X] [--nota X | --sumar-nota X] [--tarea X] [--ensayo]`
+- `agregar --punto N --tarea X --responsable X --fecha F [--dupla X] [--nota X] [--ensayo]` (appends at the end).
+
+### Rules
+- Always `listar` first to get the FILA, and confirm which task you mean when the request is ambiguous; never guess a row.
+- For edits, run with `--ensayo` first, show the before -> after, and apply it only if the request was explicit.
+  After saving, report what changed. Drive keeps previous versions if something has to be undone.
+- "Lista / hecha / done" = `--done` (sets Done = Sí and Estado = Listo). People: Adolfo, Vicente, Javier, Juan, Giorgio,
+  Ilyan, Nico, or "Los 7" (all of them) and "—" (no dupla).
+- Changing a date recomputes "Presentar avance" (last Monday/Thursday check-in before the deadline). The script prints
+  an "Ojo" note when the Avances summary sheet would need moving a row by hand; pass it on to the user.
+- The WhatsApp reminder bot runs on Nico's Mac (`organizacion/recordatorios/`), reads Done and the deadlines from the same
+  file, and reminds each task once, two days before. Don't run it from the cloud: there's no WhatsApp session there.
+- These are data edits only: don't commit, push or open PRs for task questions.

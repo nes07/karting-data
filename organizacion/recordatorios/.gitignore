@@ -1,0 +1,5 @@
+node_modules/
+auth/
+enviados.json
+qr.png
+bot.log
