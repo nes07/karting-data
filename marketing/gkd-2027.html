@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GKD 2027</title>
+<style>
+  @font-face {
+    font-family: 'Microgramma';
+    src: url('../web/assets/fonts/microgramma-d-extended-bold.otf') format('opentype');
+    font-weight: 700;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'Inter';
+    src: url('../web/assets/fonts/inter-regular.ttf') format('truetype');
+    font-weight: 400;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'Inter';
+    src: url('../web/assets/fonts/inter-bold.ttf') format('truetype');
+    font-weight: 700;
+    font-display: swap;
+  }
+
+  :root {
+    --bg: #101114;
+    --card: #1b1e26;
+    --card-line: rgba(255, 255, 255, 0.14);
+    --text: #f6f3ec;
+    --muted: #d2d5de;
+    --gold: #e0b85a;
+    --red: #e8192c;
+    --head: 'Microgramma', 'Arial Narrow', Impact, sans-serif;
+    --body: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: var(--bg); color: var(--text); }
+  body { font-family: var(--body); }
+
+  .deck { height: 100%; }
+  .slide {
+    display: none;
+    min-height: 100%;
+    padding: 56px 72px 88px;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .slide.active { display: flex; }
+  .slide > * {
+    width: min(1120px, 100%);
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .kicker {
+    font-family: var(--head);
+    font-size: 15px;
+    letter-spacing: 0.18em;
+    color: var(--gold);
+    margin-bottom: 18px;
+  }
+  h1 {
+    font-family: var(--head);
+    font-weight: 700;
+    font-size: clamp(40px, 5.4vw, 68px);
+    line-height: 1.05;
+    letter-spacing: 0.02em;
+    color: var(--text);
+  }
+  h2 {
+    font-family: var(--head);
+    font-weight: 700;
+    font-size: clamp(32px, 4vw, 52px);
+    line-height: 1.08;
+    letter-spacing: 0.02em;
+    margin-bottom: 28px;
+  }
+  .lead {
+    margin-top: 22px;
+    font-size: 26px;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+  p, li { font-size: 24px; line-height: 1.4; color: var(--text); }
+  .sub { color: var(--muted); font-size: 20px; line-height: 1.45; }
+
+  .mark {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+  .mark i {
+    width: 14px;
+    height: 14px;
+    background: var(--red);
+    display: block;
+  }
+  .mark b {
+    font-family: var(--head);
+    font-size: 18px;
+    letter-spacing: 0.22em;
+    font-weight: 700;
+  }
+  .mark b span { color: var(--gold); }
+
+  ul { list-style: none; display: grid; gap: 16px; }
+  li {
+    background: var(--card);
+    border: 1px solid var(--card-line);
+    border-left: 4px solid var(--gold);
+    padding: 16px 20px;
+  }
+  li strong { color: var(--gold); font-weight: 700; }
+
+  .grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 18px; }
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--card-line);
+    padding: 22px 24px;
+  }
+  .panel h3 {
+    font-family: var(--head);
+    font-size: 22px;
+    letter-spacing: 0.04em;
+    margin-bottom: 12px;
+  }
+  .panel p { font-size: 20px; color: var(--muted); }
+  .panel.final { border-top: 4px solid var(--red); }
+  .panel.season { border-top: 4px solid var(--gold); }
+
+  .months { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .month {
+    background: var(--card);
+    border: 1px solid var(--card-line);
+    padding: 16px 14px 14px;
+    min-height: 118px;
+  }
+  .month .when {
+    font-family: var(--head);
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    color: var(--gold);
+    margin-bottom: 8px;
+  }
+  .month .where { font-size: 20px; font-weight: 700; line-height: 1.25; }
+  .month.final { border-top: 4px solid var(--red); }
+  .month small { display: block; margin-top: 8px; color: var(--muted); font-size: 15px; }
+
+  .scores { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .score {
+    background: var(--card);
+    border: 1px solid var(--card-line);
+    padding: 22px 18px;
+  }
+  .score .n {
+    font-family: var(--head);
+    font-size: 48px;
+    color: var(--gold);
+    line-height: 1;
+  }
+  .score .l { margin-top: 10px; font-size: 20px; font-weight: 700; }
+  .score .d { margin-top: 6px; font-size: 16px; color: var(--muted); line-height: 1.35; }
+
+  .rule {
+    display: grid;
+    grid-template-columns: 160px 1fr;
+    gap: 18px;
+    align-items: center;
+    background: var(--card);
+    border: 1px solid var(--card-line);
+    padding: 16px 20px;
+  }
+  .rule b {
+    font-family: var(--head);
+    font-size: 28px;
+    color: var(--gold);
+  }
+
+  .chrome {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 28px;
+    background: #0c0d10;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    color: var(--muted);
+    font-size: 15px;
+  }
+  .dots { display: flex; gap: 8px; }
+  .dots button {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    border: 0;
+    background: #6d7280;
+    cursor: pointer;
+  }
+  .dots button.on { background: var(--gold); }
+  .navbtn {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid rgba(255,255,255,0.2);
+    font-family: var(--body);
+    font-size: 15px;
+    padding: 6px 12px;
+    cursor: pointer;
+  }
+
+  @media (max-width: 900px) {
+    .slide { padding: 32px 22px 80px; }
+    .grid, .months, .scores { grid-template-columns: 1fr 1fr; }
+    .rule { grid-template-columns: 1fr; gap: 6px; }
+    p, li { font-size: 18px; }
+    .lead { font-size: 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+  <section class="slide active">
+    <div class="mark"><i></i><b>GK<span>D</span></b></div>
+    <p class="kicker">CAMPEONATO 2027</p>
+    <h1>Una categoría. Cuatro pistas. Veinte cupos.</h1>
+    <p class="lead">Así se arma la próxima temporada: el calendario, la pretemporada y la forma de elegir a los 20.</p>
+  </section>
+
+  <section class="slide">
+    <p class="kicker">NOVEDADES</p>
+    <h2>Lo que cambia</h2>
+    <ul>
+      <li>Hay <strong>una sola categoría</strong>. F1 y F2 no se repiten en 2027.</li>
+      <li>Entran <strong>20 titulares</strong>. Quien queda fuera puede ser reemplazo.</li>
+      <li>La <strong>inscripción sube</strong>. El cupo se confirma al pagarla.</li>
+    </ul>
+  </section>
+
+  <section class="slide">
+    <p class="kicker">PISTAS</p>
+    <h2>Tres sedes y una final</h2>
+    <div class="grid">
+      <div class="panel season">
+        <h3>Todo el año</h3>
+        <p>Speedpark, Eliseo eKarts y Paine km42. Cada una se corre tres veces. Cuando vamos, la pista es del grupo.</p>
+      </div>
+      <div class="panel final">
+        <h3>Solo diciembre</h3>
+        <p>Sportkart390 cierra el campeonato. Esa final es con grilla invertida, siempre.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <p class="kicker">CALENDARIO</p>
+    <h2>Cada mes tiene una pista</h2>
+    <div class="months">
+      <div class="month"><div class="when">MAR · JUN · SEP</div><div class="where">Speedpark</div></div>
+      <div class="month"><div class="when">ABR · JUL · OCT</div><div class="where">Eliseo eKarts</div></div>
+      <div class="month"><div class="when">MAY · AGO · NOV</div><div class="where">Paine km42</div></div>
+      <div class="month final"><div class="when">DICIEMBRE</div><div class="where">Sportkart390</div><small>Grilla invertida</small></div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <p class="kicker">PRETEMPORADA</p>
+    <h2>Diciembre, enero y febrero</h2>
+    <ul>
+      <li><strong>Diciembre, Speedpark.</strong> Pocas fechas: el campeonato 2026 todavía no termina y el lugar ya se conoce.</li>
+      <li><strong>Enero, Eliseo eKarts.</strong> Primera vez de la pista en el índice.</li>
+      <li><strong>Febrero, Paine km42.</strong> Cierra la pretemporada.</li>
+      <li>Sportkart390 no se usa en estos tres meses.</li>
+    </ul>
+  </section>
+
+  <section class="slide">
+    <p class="kicker">LOS 20 CUPOS</p>
+    <h2>Mil puntos</h2>
+    <div class="scores">
+      <div class="score"><div class="n">350</div><div class="l">Ritmo</div><div class="d">Mejor vuelta en Speedpark, layout actual.</div></div>
+      <div class="score"><div class="n">150</div><div class="l">Asistencia</div><div class="d">Fechas oficiales de 2026 desde que apareciste.</div></div>
+      <div class="score"><div class="n">250</div><div class="l">Eliseo</div><div class="d">Mejor vuelta de enero en esa pista.</div></div>
+      <div class="score"><div class="n">250</div><div class="l">km42</div><div class="d">Mejor vuelta de febrero en esa pista.</div></div>
+    </div>
+    <p class="sub" style="margin-top:18px">Los 20 primeros al cierre de febrero son titulares. Del 21 hacia abajo, reemplazos, en el mismo orden.</p>
+  </section>
+
+  <section class="slide">
+    <p class="kicker">RITMO</p>
+    <h2>La misma regla en las tres pistas</h2>
+    <div style="display:grid;gap:12px">
+      <div class="rule"><b>0%</b><span>Empatar al mejor de esa pista vale el máximo del bloque.</span></div>
+      <div class="rule"><b>2,5%</b><span>Más lento que esa referencia: la mitad de los puntos.</span></div>
+      <div class="rule"><b>5%</b><span>Más lento: el bloque queda en cero.</span></div>
+    </div>
+    <p class="sub" style="margin-top:18px">En Speedpark cuentan las sesiones desde el 10 de mayo de 2026. Diciembre puede mejorar esa marca. El layout anterior no entra.</p>
+  </section>
+
+  <section class="slide">
+    <p class="kicker">ASISTENCIA</p>
+    <h2>Cuenta desde que apareces</h2>
+    <ul>
+      <li>El denominador son las fechas oficiales <strong>desde tu primera sesión</strong>, no desde marzo.</li>
+      <li>El bloque de 150 <strong>se completa a la segunda fecha</strong>. Una sola fecha vale la mitad.</li>
+      <li>Titular, suplente o DNF: si largaste, cuenta. Ser RD no resta.</li>
+      <li>Los entrenamientos no suman asistencia. Ya influyen en el ritmo.</li>
+    </ul>
+  </section>
+
+  <section class="slide">
+    <p class="kicker">QUIEN LLEGA NUEVO</p>
+    <h2>Sin 2026, la puerta es el verano</h2>
+    <ul>
+      <li>Parte en cero. La asistencia de 2026 no se inventa.</li>
+      <li>Diciembre abre los 350 de Speedpark. Enero y febrero son 500 en pistas donde nadie tiene historia.</li>
+      <li>El techo es <strong>850</strong>. Alcanza para pasar a quien no va a las pistas nuevas.</li>
+      <li>Hace falta tiempo en <strong>dos de las tres pistas</strong>. Con una sola, queda en reemplazos.</li>
+      <li>Quien aparece en marzo, con el índice cerrado, entra solo cuando se acaba la lista.</li>
+    </ul>
+  </section>
+
+  <section class="slide">
+    <p class="kicker">CIERRE</p>
+    <h2>El verano define los cupos</h2>
+    <ul>
+      <li>La tabla se actualiza con cada fecha y se congela <strong>48 horas</strong> después de la última sesión de febrero.</li>
+      <li>Para aceptar el cupo hace falta tiempo en dos pistas. Speedpark de 2026 cuenta.</li>
+      <li>Si un titular no confirma la inscripción, entra el siguiente de la lista.</li>
+    </ul>
+    <p class="lead">Diciembre Speedpark. Enero Eliseo. Febrero km42.</p>
+  </section>
+
+</div>
+
+<div class="chrome">
+  <span id="count">1 / 10</span>
+  <div class="dots" id="dots"></div>
+  <div style="display:flex;gap:8px">
+    <button class="navbtn" id="prev" type="button">Anterior</button>
+    <button class="navbtn" id="next" type="button">Siguiente</button>
+  </div>
+</div>
+
+<script>
+  const slides = [...document.querySelectorAll('.slide')];
+  const dots = document.getElementById('dots');
+  const count = document.getElementById('count');
+  let i = 0;
+
+  slides.forEach((_, n) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('aria-label', 'Lámina ' + (n + 1));
+    b.addEventListener('click', () => go(n));
+    dots.appendChild(b);
+  });
+
+  function go(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle('active', k === i));
+    [...dots.children].forEach((d, k) => d.classList.toggle('on', k === i));
+    count.textContent = (i + 1) + ' / ' + slides.length;
+  }
+
+  document.getElementById('prev').addEventListener('click', () => go(i - 1));
+  document.getElementById('next').addEventListener('click', () => go(i + 1));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); go(i + 1); }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(i - 1); }
+    if (e.key === 'Home') go(0);
+    if (e.key === 'End') go(slides.length - 1);
+  });
+  go(0);
+</script>
+</body>
+</html>

@@ -54,7 +54,7 @@ and phone-friendly.
 - Each track has a single contact person on the GKD side (Vicente Speedpark, Nico Eliseo, Javier km42, Giorgio Sportkart390).
   The value proposition for tracks: a returning group, one contact person, fixed dates, and their name in GKD's on-board
   reels, photos and website. Eliseo opens in December, so the visit of the 7 can't be earlier.
-- The 2027 slide deck (`marketing/gkd-2027.html`) lives only on Nico's Mac, not in this repo.
+- The 2027 slide deck is `marketing/gkd-2027.html` (plain HTML, one `<section>` per slide); read it for the details.
 
 ### Tool
 `python organizacion/tareas.py` downloads the file fresh on every call and, for edits, uploads it back in place.
