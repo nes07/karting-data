@@ -25,11 +25,12 @@
   }
 
   :root {
-    --bg: #101114;
-    --card: #1b1e26;
-    --card-line: rgba(255, 255, 255, 0.14);
+    --bg: #0c0d10;
+    --card: rgba(27, 30, 38, 0.78);
+    --card-solid: #1b1e26;
+    --line: rgba(255, 255, 255, 0.12);
     --text: #f6f3ec;
-    --muted: #d2d5de;
+    --muted: #b8bcc8;
     --gold: #e0b85a;
     --red: #e8192c;
     --head: 'Microgramma', 'Arial Narrow', Impact, sans-serif;
@@ -38,160 +39,442 @@
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; background: var(--bg); color: var(--text); }
-  body { font-family: var(--body); }
+  body { font-family: var(--body); overflow: hidden; }
 
   .deck { height: 100%; }
   .slide {
     display: none;
-    min-height: 100%;
-    padding: 56px 72px 88px;
+    position: relative;
+    height: 100%;
+    padding: 48px 56px 72px;
     flex-direction: column;
-    justify-content: center;
+    justify-content: flex-start;
+    overflow: hidden;
   }
   .slide.active { display: flex; }
-  .slide > * {
-    width: min(1120px, 100%);
-    margin-left: auto;
-    margin-right: auto;
+  .slide > .content {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
   }
+  .slide.fill .content { justify-content: space-between; }
+  .slide.center .content { justify-content: center; }
 
-  .kicker {
-    font-family: var(--head);
-    font-size: 15px;
-    letter-spacing: 0.18em;
-    color: var(--gold);
-    margin-bottom: 18px;
+  .bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
   }
-  h1 {
-    font-family: var(--head);
-    font-weight: 700;
-    font-size: clamp(40px, 5.4vw, 68px);
-    line-height: 1.05;
-    letter-spacing: 0.02em;
-    color: var(--text);
+  .bg::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 10% 20%, rgba(232, 25, 44, 0.18), transparent 55%),
+      radial-gradient(ellipse 70% 50% at 90% 80%, rgba(224, 184, 90, 0.12), transparent 50%),
+      linear-gradient(180deg, rgba(12,13,16,0.55), rgba(12,13,16,0.92));
   }
-  h2 {
-    font-family: var(--head);
-    font-weight: 700;
-    font-size: clamp(32px, 4vw, 52px);
-    line-height: 1.08;
-    letter-spacing: 0.02em;
-    margin-bottom: 28px;
+  .bg.photo {
+    background-size: cover;
+    background-position: center;
+    filter: none;
   }
-  .lead {
-    margin-top: 22px;
-    font-size: 26px;
-    line-height: 1.45;
-    color: var(--muted);
+  .bg.photo::before {
+    content: "";
+    position: absolute;
+    inset: -20px;
+    background: inherit;
+    background-size: cover;
+    background-position: center;
+    filter: blur(28px) saturate(1.15);
+    transform: scale(1.08);
+    opacity: 0.55;
   }
-  p, li { font-size: 24px; line-height: 1.4; color: var(--text); }
-  .sub { color: var(--muted); font-size: 20px; line-height: 1.45; }
-  .tight { display: grid; gap: 14px; }
+  .bg.mosaic {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+  }
+  .bg.mosaic span {
+    background-size: cover;
+    background-position: center;
+    filter: blur(18px) saturate(1.1);
+    opacity: 0.45;
+    transform: scale(1.1);
+  }
+  .bg.teams {
+    background:
+      radial-gradient(circle at 15% 30%, rgba(75,151,116,0.35), transparent 40%),
+      radial-gradient(circle at 80% 25%, rgba(117,241,211,0.18), transparent 35%),
+      radial-gradient(circle at 70% 75%, rgba(239,135,51,0.22), transparent 40%),
+      radial-gradient(circle at 25% 80%, rgba(213,46,55,0.2), transparent 40%),
+      linear-gradient(160deg, #101114, #161820 50%, #0c0d10);
+  }
+  .bg.teams::after {
+    background:
+      linear-gradient(180deg, rgba(12,13,16,0.25), rgba(12,13,16,0.75));
+  }
+  .bg.plain::after {
+    background:
+      radial-gradient(ellipse 90% 70% at 50% -10%, rgba(224,184,90,0.1), transparent 45%),
+      radial-gradient(ellipse 60% 50% at 100% 100%, rgba(232,25,44,0.12), transparent 45%),
+      linear-gradient(180deg, #101114, #0c0d10);
+  }
 
   .mark {
     display: flex;
     align-items: center;
-    gap: 14px;
-    margin-bottom: 28px;
+    gap: 12px;
+    margin-bottom: 20px;
   }
   .mark i {
-    width: 14px;
-    height: 14px;
+    width: 12px;
+    height: 12px;
     background: var(--red);
     display: block;
   }
   .mark b {
     font-family: var(--head);
-    font-size: 18px;
+    font-size: 16px;
     letter-spacing: 0.22em;
     font-weight: 700;
   }
   .mark b span { color: var(--gold); }
 
-  ul.cards { list-style: none; display: grid; gap: 14px; }
-  ul.cards li {
-    background: var(--card);
-    border: 1px solid var(--card-line);
-    border-left: 4px solid var(--gold);
-    padding: 16px 20px;
-  }
-  ul.plain { list-style: none; display: grid; gap: 12px; }
-  ul.plain li {
-    padding: 0;
-    border: 0;
-    background: transparent;
-    font-size: 24px;
-    color: var(--muted);
-  }
-  ul.plain li strong { color: var(--text); font-weight: 700; }
-  li strong { color: var(--gold); font-weight: 700; }
-
-  .grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px; }
-  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-  .panel {
-    background: var(--card);
-    border: 1px solid var(--card-line);
-    padding: 22px 24px;
-  }
-  .panel h3 {
-    font-family: var(--head);
-    font-size: 22px;
-    letter-spacing: 0.04em;
-    margin-bottom: 12px;
-  }
-  .panel p { font-size: 20px; color: var(--muted); }
-  .panel.final { border-top: 4px solid var(--red); }
-  .panel.season { border-top: 4px solid var(--gold); }
-
-  .months { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
-  .month {
-    background: var(--card);
-    border: 1px solid var(--card-line);
-    padding: 18px 16px 16px;
-  }
-  .month .when {
-    font-family: var(--head);
-    font-size: 13px;
-    letter-spacing: 0.08em;
-    color: var(--gold);
-    margin-bottom: 10px;
-  }
-  .month .where { font-size: 22px; font-weight: 700; line-height: 1.2; margin-bottom: 12px; }
-  .month .dates { font-size: 18px; color: var(--muted); line-height: 1.45; }
-  .note {
-    margin-top: 16px;
-    padding: 14px 18px;
-    border: 1px solid var(--card-line);
-    border-left: 4px solid var(--red);
-    background: var(--card);
-    font-size: 20px;
-    color: var(--muted);
-  }
-
-  .duo {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0;
-    background: var(--card);
-    border: 1px solid var(--card-line);
-    overflow: hidden;
-  }
-  .duo > div { padding: 28px 26px; }
-  .duo > div + div { border-left: 1px solid var(--card-line); }
-  .duo .tag {
+  .kicker {
     font-family: var(--head);
     font-size: 14px;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    margin-bottom: 14px;
+  }
+  h1 {
+    font-family: var(--head);
+    font-weight: 700;
+    font-size: clamp(52px, 7vw, 92px);
+    line-height: 0.98;
+    letter-spacing: 0.02em;
+  }
+  h1.soft { font-size: clamp(40px, 5.2vw, 64px); max-width: 16ch; }
+  h2 {
+    font-family: var(--head);
+    font-weight: 700;
+    font-size: clamp(34px, 4.2vw, 52px);
+    line-height: 1.05;
+    letter-spacing: 0.02em;
+    margin-bottom: 22px;
+    max-width: 22ch;
+  }
+  .lead {
+    margin-top: 22px;
+    font-size: clamp(22px, 2.2vw, 28px);
+    line-height: 1.4;
+    color: var(--muted);
+    max-width: 28ch;
+  }
+  .sub { color: var(--muted); font-size: 18px; line-height: 1.45; }
+
+  .hero-bottom {
+    margin-top: auto;
+    padding-top: 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+  }
+  .hero-bottom p { font-size: 18px; color: var(--muted); max-width: 36ch; }
+
+  .pill-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+  .pill {
+    border: 1px solid var(--line);
+    background: rgba(255,255,255,0.04);
+    padding: 10px 16px;
+    font-size: 16px;
+    color: var(--text);
+  }
+  .pill em { color: var(--gold); font-style: normal; }
+
+  .split {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 28px;
+    flex: 1;
+    min-height: 0;
+    align-items: stretch;
+  }
+  .stack { display: grid; gap: 14px; align-content: start; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    backdrop-filter: blur(10px);
+    padding: 22px 24px;
+  }
+  .card.accent { border-left: 4px solid var(--gold); }
+  .card.danger { border-left: 4px solid var(--red); }
+  .card h3 {
+    font-family: var(--head);
+    font-size: 20px;
+    letter-spacing: 0.04em;
+    margin-bottom: 8px;
+  }
+  .card p, .card li { font-size: 19px; line-height: 1.4; color: var(--muted); }
+  .card strong { color: var(--text); font-weight: 700; }
+
+  .big-num {
+    font-family: var(--head);
+    font-size: clamp(64px, 8vw, 96px);
+    color: var(--gold);
+    line-height: 0.9;
+  }
+
+  .tracks {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    flex: 1;
+    min-height: 0;
+  }
+  .track {
+    position: relative;
+    border: 1px solid var(--line);
+    overflow: hidden;
+    min-height: 280px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+  .track img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: saturate(1.05);
+    transform: scale(1.02);
+  }
+  .track .shade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 30%, rgba(8,9,12,0.92));
+  }
+  .track .meta {
+    position: relative;
+    z-index: 1;
+    padding: 18px;
+  }
+  .track .meta .when {
+    font-family: var(--head);
+    font-size: 12px;
     letter-spacing: 0.14em;
     color: var(--gold);
-    margin-bottom: 10px;
+    margin-bottom: 6px;
   }
-  .duo h3 {
+  .track .meta .where {
+    font-size: 22px;
+    font-weight: 700;
+  }
+  .track.final .meta .when { color: #ff7a86; }
+
+  .cal {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+  .cal .card .dates {
+    margin-top: 12px;
+    font-size: 20px;
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  .named {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 18px;
+    flex: 1;
+  }
+  .named-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .named-item {
+    background: var(--card);
+    border: 1px solid var(--line);
+    padding: 20px 18px;
+    min-height: 110px;
+  }
+  .named-item .n {
+    font-family: var(--head);
+    font-size: 36px;
+    color: var(--gold);
+    line-height: 1;
+  }
+  .named-item .t {
+    margin-top: 10px;
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .named-item .d {
+    margin-top: 6px;
+    font-size: 16px;
+    color: var(--muted);
+  }
+  .named-side {
+    background: linear-gradient(160deg, rgba(224,184,90,0.16), rgba(27,30,38,0.7));
+    border: 1px solid var(--line);
+    padding: 28px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .named-side h3 {
     font-family: var(--head);
     font-size: 28px;
-    margin-bottom: 12px;
+    margin-bottom: 14px;
   }
-  .duo p { font-size: 20px; color: var(--muted); }
+  .named-side p { font-size: 20px; color: var(--muted); line-height: 1.45; }
 
+  .example {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 22px;
+    flex: 1;
+    min-height: 0;
+  }
+  .team-block {
+    background: var(--card);
+    border: 1px solid var(--line);
+    padding: 26px;
+    position: relative;
+    overflow: hidden;
+  }
+  .team-block::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 8px;
+    background: #4B9774;
+  }
+  .team-block .brand {
+    font-family: var(--head);
+    font-size: 14px;
+    letter-spacing: 0.16em;
+    color: var(--gold);
+    margin-bottom: 8px;
+  }
+  .team-block h3 {
+    font-family: var(--head);
+    font-size: 36px;
+    margin-bottom: 18px;
+  }
+  .pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .pair .seat {
+    background: rgba(0,0,0,0.28);
+    border: 1px solid var(--line);
+    padding: 16px;
+  }
+  .pair .seat .cat {
+    font-family: var(--head);
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    color: var(--gold);
+    margin-bottom: 8px;
+  }
+  .pair .seat .who { font-size: 22px; font-weight: 700; }
+  .pair .seat .role { margin-top: 6px; font-size: 15px; color: var(--muted); }
+
+  .flow {
+    display: grid;
+    gap: 12px;
+  }
+  .flow .step {
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    gap: 14px;
+    align-items: center;
+    background: var(--card);
+    border: 1px solid var(--line);
+    padding: 16px 18px;
+  }
+  .flow .step b {
+    font-family: var(--head);
+    font-size: 28px;
+    color: var(--gold);
+  }
+  .flow .step span { font-size: 18px; color: var(--muted); }
+
+  .champs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .champs .card { min-height: 120px; }
+  .champs .card.wide { grid-column: span 1; }
+
+  .tables {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    flex: 1;
+    min-height: 0;
+  }
+  .mini {
+    background: rgba(20,22,28,0.82);
+    border: 1px solid var(--line);
+    padding: 12px 10px 10px;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .mini h3 {
+    font-family: var(--head);
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    color: var(--gold);
+    margin-bottom: 8px;
+  }
+  .mini.rank h3 { color: #ff7a86; }
+  table.tiny {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+    font-size: 13px;
+  }
+  table.tiny th {
+    text-align: left;
+    color: var(--muted);
+    font-weight: 400;
+    padding: 0 4px 6px;
+    font-size: 11px;
+  }
+  table.tiny td {
+    padding: 3px 4px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    color: var(--text);
+  }
+  table.tiny td.r { text-align: right; color: var(--muted); }
+  table.tiny tr.top td { color: var(--gold); font-weight: 700; }
+
+  .pts-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 24px;
+    flex: 1;
+    align-items: center;
+  }
   .pts {
     width: 100%;
     border-collapse: collapse;
@@ -199,38 +482,32 @@
   }
   .pts th, .pts td {
     text-align: right;
-    padding: 8px 12px;
-    border-bottom: 1px solid var(--card-line);
-    font-size: 20px;
+    padding: 7px 10px;
+    border-bottom: 1px solid var(--line);
+    font-size: 18px;
   }
   .pts th:first-child, .pts td:first-child { text-align: left; }
   .pts th {
     color: var(--gold);
     font-family: var(--head);
-    font-size: 14px;
+    font-size: 13px;
     letter-spacing: 0.08em;
-    font-weight: 700;
-  }
-  .pts td { color: var(--text); }
-  .pts-wrap {
-    display: grid;
-    grid-template-columns: 1fr 1.1fr;
-    gap: 28px;
-    align-items: start;
   }
 
   .chrome {
     position: fixed;
     left: 0; right: 0; bottom: 0;
     height: 52px;
+    z-index: 5;
     display: flex;
     align-items: center;
     justify-content: space-between;
     padding: 0 28px;
-    background: #0c0d10;
+    background: rgba(8,9,12,0.92);
     border-top: 1px solid rgba(255,255,255,0.1);
     color: var(--muted);
     font-size: 15px;
+    backdrop-filter: blur(8px);
   }
   .dots { display: flex; gap: 8px; }
   .dots button {
@@ -251,189 +528,430 @@
     cursor: pointer;
   }
 
-  @media (max-width: 900px) {
-    .slide { padding: 32px 22px 80px; }
-    .grid, .grid3, .months, .duo, .pts-wrap { grid-template-columns: 1fr; }
-    .duo > div + div { border-left: 0; border-top: 1px solid var(--card-line); }
-    p, li, ul.plain li { font-size: 18px; }
-    .lead { font-size: 20px; }
+  @media (max-width: 980px) {
+    .slide { padding: 28px 18px 68px; }
+    .split, .named, .example, .pts-grid, .tracks, .tables, .cal, .champs, .named-list {
+      grid-template-columns: 1fr 1fr;
+    }
+    .tracks { grid-template-columns: 1fr 1fr; }
+    .tables { grid-template-columns: 1fr 1fr; }
   }
 </style>
 </head>
 <body>
 <div class="deck" id="deck">
 
-  <section class="slide active">
-    <div class="mark"><i></i><b>GK<span>D</span></b></div>
-    <p class="kicker">CAMPEONATO 2027</p>
-    <h1>F1 y F2.<br>Tres pistas.<br>Escuderías de cuatro.</h1>
-    <p class="lead">Pretemporada de enero a marzo. La liga, después. Sportkart390 queda para el cierre, fuera del ranking.</p>
-  </section>
-
-  <section class="slide">
-    <p class="kicker">EL AÑO</p>
-    <h2>Dos categorías, mismo tamaño</h2>
-    <ul class="plain">
-      <li><strong>F1 y F2</strong> con el mismo número de pilotos. Ese N lo cierran Paine, Eliseo y Speedpark.</li>
-      <li><strong>Diez fechas</strong> de campeonato. Cuentan todas: no hay descarte.</li>
-      <li>Se mantiene la <strong>vuelta rápida</strong> de la temporada, aparte de los puntajes.</li>
-    </ul>
-  </section>
-
-  <section class="slide">
-    <p class="kicker">PISTAS</p>
-    <h2>Dónde se corre</h2>
-    <div class="grid">
-      <div class="panel season">
-        <h3>Liga y clasificatoria</h3>
-        <p>Speedpark · Km42 Paine · Eliseo eKarts (Mall Plaza Vespucio Norte).</p>
-      </div>
-      <div class="panel final">
-        <h3>Fuera del ranking</h3>
-        <p>Sportkart390: una fecha antes de la temporada y la final de diciembre. No suma al índice ni al campeonato de pistas.</p>
-      </div>
+  <!-- 1 -->
+  <section class="slide center active">
+    <div class="bg plain"></div>
+    <div class="content">
+      <div class="mark"><i></i><b>GK<span>D</span></b></div>
+      <h1>GKD 2027</h1>
+      <p class="lead">Seguir corriendo. Seguir creciendo. Más pistas.</p>
     </div>
   </section>
 
-  <section class="slide">
-    <p class="kicker">PRETEMPORADA</p>
-    <h2>Doce fechas, tres pistas</h2>
-    <div class="months">
-      <div class="month">
-        <div class="when">SPEEDPARK</div>
-        <div class="where">Huechuraba</div>
-        <div class="dates">3 ene · 24 ene<br>14 feb · 7 mar</div>
-      </div>
-      <div class="month">
-        <div class="when">KM42 PAINE</div>
-        <div class="where">Paine</div>
-        <div class="dates">10 ene · 31 ene<br>21 feb · 14 mar</div>
-      </div>
-      <div class="month">
-        <div class="when">ELISEO EKARTS</div>
-        <div class="where">Vespucio Norte</div>
-        <div class="dates">17 ene · 7 feb<br>28 feb · 21 mar</div>
-      </div>
+  <!-- 2 -->
+  <section class="slide fill">
+    <div class="bg mosaic">
+      <span style="background-image:url('assets/tracks/speedpark.jpg')"></span>
+      <span style="background-image:url('assets/tracks/eliseo.jpg')"></span>
+      <span style="background-image:url('assets/tracks/km42.jpg')"></span>
+      <span style="background-image:url('assets/tracks/sportkart390.jpg')"></span>
     </div>
-    <p class="note">Hay que ir al menos una vez a las tres. Sin eso, no entras al campeonato — ni con cupo nombrado.</p>
-  </section>
-
-  <section class="slide">
-    <p class="kicker">CLASIFICATORIA</p>
-    <h2>Mejor vuelta por pista</h2>
-    <ul class="cards">
-      <li>En cada pista se ordena por la <strong>mejor vuelta</strong> de las cuatro fechas.</li>
-      <li>Ese orden da puntos. El ranking total es la <strong>suma de las tres pistas</strong>.</li>
-      <li>Solo cuentan quienes ya cumplieron las tres sedes. Así el campo es el mismo en cada una.</li>
-    </ul>
-    <p class="sub" style="margin-top:18px">Desempate: más primeros por pista → mejor segundo → menor gap % al mejor de cada pista.</p>
-  </section>
-
-  <section class="slide">
-    <p class="kicker">CUPOS F1</p>
-    <h2>Siete nombrados, el resto por ranking</h2>
-    <div class="duo">
+    <div class="content">
       <div>
-        <div class="tag">DIRECTOS</div>
-        <h3>7</h3>
-        <p>Campeón F1 · podio F2 · mejor de cada pista. Se definen el 12 de diciembre (campeón y podio).</p>
+        <p class="kicker">EL FORMATO</p>
+        <h1 class="soft">F1 y F2.<br>Tres pistas.<br>Escuderías de cuatro.</h1>
       </div>
+      <div class="pill-row">
+        <div class="pill"><em>F1</em> + <em>F2</em></div>
+        <div class="pill">Speedpark · Paine · Eliseo</div>
+        <div class="pill">2 + 2 por escudería</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="slide fill">
+    <div class="bg plain"></div>
+    <div class="content">
       <div>
-        <div class="tag">RANKING</div>
-        <h3>N − 7</h3>
-        <p>Llena el resto de F1. F2 son los siguientes N. Si un nombrado no puede, se corre la lista.</p>
+        <p class="kicker">LA TEMPORADA</p>
+        <h2>Dos categorías del mismo tamaño</h2>
+      </div>
+      <div class="split">
+        <div class="stack">
+          <div class="card accent">
+            <h3>F1 y F2</h3>
+            <p>Misma cantidad de pilotos en cada una. Todavía se está viendo el número exacto; <strong>por ahora asumimos 16 y 16</strong>.</p>
+          </div>
+          <div class="card">
+            <h3>Diez fechas</h3>
+            <p>Campeonato sin descarte. Las diez cuentan.</p>
+          </div>
+          <div class="card">
+            <h3>Vuelta rápida</h3>
+            <p>Se mantiene todo el año, aparte de los puntajes de carrera.</p>
+          </div>
+        </div>
+        <div class="card" style="display:flex;flex-direction:column;justify-content:center;gap:18px">
+          <div>
+            <div class="big-num">10</div>
+            <p class="sub" style="margin-top:10px">fechas de liga</p>
+          </div>
+          <div>
+            <div class="big-num" style="font-size:64px;color:var(--text)">16</div>
+            <p class="sub" style="margin-top:10px">pilotos por categoría<br>(provisorio)</p>
+          </div>
+        </div>
       </div>
     </div>
-    <p class="sub" style="margin-top:18px">Si alguien es podio y también mejor de una pista, gasta el cupo de podio. El de “mejor pista” se libera al ranking.</p>
   </section>
 
-  <section class="slide">
-    <p class="kicker">EQUIPOS</p>
-    <h2>Escuderías de cuatro</h2>
-    <ul class="cards">
-      <li>Dos corren en <strong>F1</strong>, dos en <strong>F2</strong>. Misma escudería, misma banda de color.</li>
-      <li>En cada categoría: el mejor del ranking con el peor, el segundo con el penúltimo, y así.</li>
-      <li>El equipo 1 de F1 es gemelo del equipo 1 de F2. Ejemplo: Aston = Nico E, Garuti, Juan y Steph.</li>
-    </ul>
-  </section>
-
-  <section class="slide">
-    <p class="kicker">CAMPEONATOS</p>
-    <h2>Cinco títulos, más la VR</h2>
-    <div class="grid3">
-      <div class="panel"><h3>F1</h3><p>Pilotos.</p></div>
-      <div class="panel"><h3>F2</h3><p>Pilotos.</p></div>
-      <div class="panel"><h3>Equipos F1</h3><p>La dupla de arriba.</p></div>
-      <div class="panel"><h3>Equipos F2</h3><p>La dupla de abajo.</p></div>
-      <div class="panel"><h3>Escudería</h3><p>Los cuatro suman.</p></div>
-      <div class="panel season"><h3>Vuelta rápida</h3><p>Se mantiene, aparte.</p></div>
-    </div>
-  </section>
-
-  <section class="slide">
-    <p class="kicker">PUNTOS</p>
-    <h2>Podio más cargado, último siempre 1</h2>
-    <div class="pts-wrap">
+  <!-- 4 -->
+  <section class="slide fill">
+    <div class="bg plain"></div>
+    <div class="content">
       <div>
-        <p class="sub" style="margin-bottom:16px">Del fondo al 6° baja de a uno. Del 6° al 1° los saltos son 2, 2, 3, 3 y 4. El primero vale N + 9.</p>
-        <p class="sub">Con 16 pilotos queda así. Si N cambia, la misma regla.</p>
+        <p class="kicker">DÓNDE</p>
+        <h2>Tres pistas + el kartódromo</h2>
+        <p class="sub" style="margin-bottom:18px">La liga y la clasificatoria viven en tres sedes. Sportkart390 cierra el año, fuera del ranking de pistas.</p>
       </div>
-      <table class="pts">
-        <thead>
-          <tr><th>Pos</th><th>Pts</th><th>Pos</th><th>Pts</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>1</td><td>25</td><td>9</td><td>8</td></tr>
-          <tr><td>2</td><td>21</td><td>10</td><td>7</td></tr>
-          <tr><td>3</td><td>18</td><td>11</td><td>6</td></tr>
-          <tr><td>4</td><td>15</td><td>12</td><td>5</td></tr>
-          <tr><td>5</td><td>13</td><td>13</td><td>4</td></tr>
-          <tr><td>6</td><td>11</td><td>14</td><td>3</td></tr>
-          <tr><td>7</td><td>10</td><td>15</td><td>2</td></tr>
-          <tr><td>8</td><td>9</td><td>16</td><td>1</td></tr>
-        </tbody>
-      </table>
+      <div class="tracks">
+        <article class="track">
+          <img src="assets/tracks/speedpark.jpg" alt="Speedpark">
+          <div class="shade"></div>
+          <div class="meta">
+            <div class="when">LIGA + CLASIFICATORIA</div>
+            <div class="where">Speedpark</div>
+          </div>
+        </article>
+        <article class="track">
+          <img src="assets/tracks/km42.jpg" alt="Km42 Paine">
+          <div class="shade"></div>
+          <div class="meta">
+            <div class="when">LIGA + CLASIFICATORIA</div>
+            <div class="where">Km42 Paine</div>
+          </div>
+        </article>
+        <article class="track">
+          <img src="assets/tracks/eliseo.jpg" alt="Eliseo eKarts">
+          <div class="shade"></div>
+          <div class="meta">
+            <div class="when">LIGA + CLASIFICATORIA</div>
+            <div class="where">Eliseo eKarts</div>
+          </div>
+        </article>
+        <article class="track final">
+          <img src="assets/tracks/sportkart390.jpg" alt="Sportkart390">
+          <div class="shade"></div>
+          <div class="meta">
+            <div class="when">CIERRE · FUERA DEL RANKING</div>
+            <div class="where">Sportkart390</div>
+          </div>
+        </article>
+      </div>
     </div>
   </section>
 
-  <section class="slide">
-    <p class="kicker">REGLAS EN PISTA</p>
-    <h2>Reemplazos y escudería</h2>
-    <ul class="plain">
-      <li><strong>F1:</strong> solo puede entrar alguien de la misma escudería. Si no hay quien, el asiento queda vacío.</li>
-      <li><strong>F2:</strong> puede entrar gente nueva que no clasificó.</li>
-      <li><strong>Escudería:</strong> suman los cuatro, las diez fechas.</li>
-      <li>El resto del reglamento 2026 se mantiene hasta que Giorgio lo reescriba con esto encima.</li>
-    </ul>
+  <!-- 5 -->
+  <section class="slide fill">
+    <div class="bg photo" style="background-image:url('assets/tracks/speedpark.jpg')"></div>
+    <div class="content">
+      <div>
+        <p class="kicker">PRETEMPORADA</p>
+        <h2>Doce fechas para clasificar</h2>
+        <p class="sub" style="margin-bottom:18px">Enero a marzo. Hay que aparecer al menos una vez en las tres pistas. Si no, no entras.</p>
+      </div>
+      <div class="cal">
+        <div class="card accent">
+          <h3>Speedpark</h3>
+          <div class="dates">3 ene · 24 ene<br>14 feb · 7 mar</div>
+        </div>
+        <div class="card accent">
+          <h3>Km42 Paine</h3>
+          <div class="dates">10 ene · 31 ene<br>21 feb · 14 mar</div>
+        </div>
+        <div class="card accent">
+          <h3>Eliseo eKarts</h3>
+          <div class="dates">17 ene · 7 feb<br>28 feb · 21 mar</div>
+        </div>
+      </div>
+    </div>
   </section>
 
-  <section class="slide">
-    <p class="kicker">PARA LAS PISTAS</p>
-    <h2>Qué ofrecemos</h2>
-    <ul class="cards">
-      <li>Grupo que vuelve, un solo interlocutor y fechas fijas.</li>
-      <li>Contenido propio: onboards, fotos, resultados con el nombre de la sede.</li>
-      <li>Presencia en app.gkd-racing.cl y en el anuncio 2027.</li>
-    </ul>
-    <p class="sub" style="margin-top:18px">Ese texto lo cierra Ilyan. Sirve igual para Speedpark, Paine, Eliseo y Sportkart390.</p>
+  <!-- 6 -->
+  <section class="slide fill">
+    <div class="bg plain"></div>
+    <div class="content">
+      <div>
+        <p class="kicker">CÓMO SE ORDENA</p>
+        <h2>Mejor vuelta por pista</h2>
+      </div>
+      <div class="flow">
+        <div class="step"><b>01</b><span>En cada pista tomamos tu <strong style="color:var(--text)">mejor vuelta</strong> de las cuatro fechas.</span></div>
+        <div class="step"><b>02</b><span>Ese orden recibe puntos (misma tabla que la liga).</span></div>
+        <div class="step"><b>03</b><span>Sumas las tres pistas. Ahí queda el ranking de clasificatoria.</span></div>
+        <div class="step"><b>04</b><span>Desempate: más primeros → mejor segundo → menor gap % al más rápido de cada pista.</span></div>
+      </div>
+    </div>
   </section>
 
-  <section class="slide">
-    <p class="kicker">TODAVÍA ABIERTO</p>
-    <h2>Lo que falta ponerle número</h2>
-    <ul class="plain">
-      <li><strong>N</strong> — cupos por categoría, según karts de cada pista.</li>
-      <li><strong>Las diez fechas</strong> de la liga y el precio de inscripción.</li>
-      <li>Puntos del reemplazo en F2, y si siguen los +1 de equipo / DOTD.</li>
-      <li>Cuándo se audita que todos fueron a las tres pistas (cierre de pretemporada: 21 mar).</li>
-    </ul>
+  <!-- 7 example tables -->
+  <section class="slide fill">
+    <div class="bg plain"></div>
+    <div class="content">
+      <div>
+        <p class="kicker">EJEMPLO</p>
+        <h2 style="margin-bottom:8px;font-size:clamp(28px,3.4vw,40px)">Tres pistas, una suma</h2>
+        <p class="sub" style="margin-bottom:12px">Nombres reales, órdenes inventados para mostrar la mecánica. Tabla de puntos con N=16.</p>
+      </div>
+      <div class="tables">
+        <div class="mini">
+          <h3>SPEEDPARK</h3>
+          <table class="tiny">
+            <tr><th>#</th><th>Piloto</th><th class="r">Pts</th></tr>
+            <tr class="top"><td>1</td><td>NICO E</td><td class="r">25</td></tr>
+            <tr><td>2</td><td>ADOLFO</td><td class="r">21</td></tr>
+            <tr><td>3</td><td>TULI</td><td class="r">18</td></tr>
+            <tr><td>4</td><td>JAVIER V</td><td class="r">15</td></tr>
+            <tr><td>5</td><td>ILYAN30F</td><td class="r">13</td></tr>
+            <tr><td>6</td><td>PAO</td><td class="r">11</td></tr>
+            <tr><td>7</td><td>PAJARITO</td><td class="r">10</td></tr>
+            <tr><td>8</td><td>WIDOW</td><td class="r">9</td></tr>
+            <tr><td>9</td><td>CRIS</td><td class="r">8</td></tr>
+            <tr><td>10</td><td>GIORGIO</td><td class="r">7</td></tr>
+          </table>
+        </div>
+        <div class="mini">
+          <h3>KM42</h3>
+          <table class="tiny">
+            <tr><th>#</th><th>Piloto</th><th class="r">Pts</th></tr>
+            <tr class="top"><td>1</td><td>ADOLFO</td><td class="r">25</td></tr>
+            <tr><td>2</td><td>JAVIER V</td><td class="r">21</td></tr>
+            <tr><td>3</td><td>NICO E</td><td class="r">18</td></tr>
+            <tr><td>4</td><td>PAO</td><td class="r">15</td></tr>
+            <tr><td>5</td><td>TULI</td><td class="r">13</td></tr>
+            <tr><td>6</td><td>WIDOW</td><td class="r">11</td></tr>
+            <tr><td>7</td><td>ILYAN30F</td><td class="r">10</td></tr>
+            <tr><td>8</td><td>PAJARITO</td><td class="r">9</td></tr>
+            <tr><td>9</td><td>GIORGIO</td><td class="r">8</td></tr>
+            <tr><td>10</td><td>CRIS</td><td class="r">7</td></tr>
+          </table>
+        </div>
+        <div class="mini">
+          <h3>ELISEO</h3>
+          <table class="tiny">
+            <tr><th>#</th><th>Piloto</th><th class="r">Pts</th></tr>
+            <tr class="top"><td>1</td><td>TULI</td><td class="r">25</td></tr>
+            <tr><td>2</td><td>NICO E</td><td class="r">21</td></tr>
+            <tr><td>3</td><td>PAO</td><td class="r">18</td></tr>
+            <tr><td>4</td><td>ADOLFO</td><td class="r">15</td></tr>
+            <tr><td>5</td><td>ILYAN30F</td><td class="r">13</td></tr>
+            <tr><td>6</td><td>JAVIER V</td><td class="r">11</td></tr>
+            <tr><td>7</td><td>CRIS</td><td class="r">10</td></tr>
+            <tr><td>8</td><td>PAJARITO</td><td class="r">9</td></tr>
+            <tr><td>9</td><td>WIDOW</td><td class="r">8</td></tr>
+            <tr><td>10</td><td>GIORGIO</td><td class="r">7</td></tr>
+          </table>
+        </div>
+        <div class="mini rank">
+          <h3>RANKING</h3>
+          <table class="tiny">
+            <tr><th>#</th><th>Piloto</th><th class="r">Σ</th></tr>
+            <tr class="top"><td>1</td><td>NICO E</td><td class="r">64</td></tr>
+            <tr><td>2</td><td>ADOLFO</td><td class="r">61</td></tr>
+            <tr><td>3</td><td>TULI</td><td class="r">56</td></tr>
+            <tr><td>4</td><td>JAVIER V</td><td class="r">47</td></tr>
+            <tr><td>5</td><td>PAO</td><td class="r">44</td></tr>
+            <tr><td>6</td><td>ILYAN30F</td><td class="r">36</td></tr>
+            <tr><td>7</td><td>PAJARITO</td><td class="r">28</td></tr>
+            <tr><td>8</td><td>WIDOW</td><td class="r">28</td></tr>
+            <tr><td>9</td><td>CRIS</td><td class="r">25</td></tr>
+            <tr><td>10</td><td>GIORGIO</td><td class="r">22</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
   </section>
 
-  <section class="slide">
-    <div class="mark"><i></i><b>GK<span>D</span></b></div>
-    <p class="kicker">CIERRE</p>
-    <h1>Enero en pista.<br>Marzo cierra cupos.<br>Después, la liga.</h1>
-    <p class="lead">app.gkd-racing.cl</p>
+  <!-- 8 named cups -->
+  <section class="slide fill">
+    <div class="bg plain"></div>
+    <div class="content">
+      <div>
+        <p class="kicker">ENTRADA A F1</p>
+        <h2>Siete cupos nombrados</h2>
+        <p class="sub" style="margin-bottom:16px">Estos siete entran sí o sí (si pueden y cumplieron las tres pistas). El resto de F1 lo llena el ranking.</p>
+      </div>
+      <div class="named">
+        <div class="named-list">
+          <div class="named-item">
+            <div class="n">1</div>
+            <div class="t">Campeón F1</div>
+            <div class="d">Se define el 12 de diciembre.</div>
+          </div>
+          <div class="named-item">
+            <div class="n">3</div>
+            <div class="t">Podio F2</div>
+            <div class="d">Los tres del podio de F2 2026.</div>
+          </div>
+          <div class="named-item" style="grid-column:1 / -1">
+            <div class="n">3</div>
+            <div class="t">Mejor de cada pista</div>
+            <div class="d">Uno en Speedpark, uno en Paine, uno en Eliseo — según la clasificatoria.</div>
+          </div>
+        </div>
+        <div class="named-side">
+          <h3>Después, el ranking</h3>
+          <p>Los nombrados no “gastan” un puesto del ranking si también están arriba: la lista baja un lugar más.</p>
+          <p style="margin-top:14px">Si un nombrado no puede, su cupo se libera y entra el siguiente del ranking.</p>
+          <p style="margin-top:14px"><strong style="color:var(--text)">F2</strong> son los siguientes N después de llenar F1.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 teams -->
+  <section class="slide fill">
+    <div class="bg teams"></div>
+    <div class="content">
+      <div>
+        <p class="kicker">ESCUDERÍAS</p>
+        <h2>Cuatro pilotos, una banda</h2>
+      </div>
+      <div class="example">
+        <div class="team-block">
+          <div class="brand">EJEMPLO</div>
+          <h3>Aston Martin</h3>
+          <div class="pair">
+            <div class="seat">
+              <div class="cat">F1</div>
+              <div class="who">NICO E</div>
+              <div class="role">Titular</div>
+            </div>
+            <div class="seat">
+              <div class="cat">F1</div>
+              <div class="who">GARUTI</div>
+              <div class="role">Titular</div>
+            </div>
+            <div class="seat">
+              <div class="cat">F2</div>
+              <div class="who">JUAN</div>
+              <div class="role">Titular</div>
+            </div>
+            <div class="seat">
+              <div class="cat">F2</div>
+              <div class="who">STEPH</div>
+              <div class="role">Titular</div>
+            </div>
+          </div>
+          <p class="sub" style="margin-top:16px">Los cuatro usan la misma banda de color.</p>
+        </div>
+        <div class="stack">
+          <div class="card accent">
+            <h3>Cómo se arman</h3>
+            <p>En cada categoría: el mejor del ranking con el peor, el 2° con el penúltimo, y así.</p>
+          </div>
+          <div class="card">
+            <h3>Gemelos</h3>
+            <p>El equipo 1 de F1 es el gemelo del equipo 1 de F2. Misma escudería arriba y abajo.</p>
+          </div>
+          <div class="card">
+            <h3>Escudería</h3>
+            <p>Los cuatro suman al campeonato de escudería en las diez fechas.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10 championships -->
+  <section class="slide fill">
+    <div class="bg plain"></div>
+    <div class="content">
+      <div>
+        <p class="kicker">QUÉ SE PELEA</p>
+        <h2>Cinco campeonatos + VR</h2>
+      </div>
+      <div class="champs">
+        <div class="card accent"><h3>F1</h3><p>Pilotos de la categoría de arriba.</p></div>
+        <div class="card accent"><h3>F2</h3><p>Pilotos de la categoría de abajo.</p></div>
+        <div class="card"><h3>Equipos F1</h3><p>La dupla de F1 de cada escudería.</p></div>
+        <div class="card"><h3>Equipos F2</h3><p>La dupla de F2 de cada escudería.</p></div>
+        <div class="card"><h3>Escudería</h3><p>Los cuatro juntos.</p></div>
+        <div class="card danger"><h3>Vuelta rápida</h3><p>Todo el año, sin mezclarse con los puntos de carrera.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11 points -->
+  <section class="slide fill">
+    <div class="bg plain"></div>
+    <div class="content">
+      <div>
+        <p class="kicker">PUNTOS DE CARRERA</p>
+        <h2>Podio más cargado</h2>
+      </div>
+      <div class="pts-grid">
+        <div class="stack">
+          <div class="card accent">
+            <h3>La regla</h3>
+            <p>Del último al 6° baja de a 1. Del 6° al 1° los saltos son 2, 2, 3, 3 y 4. El primero vale N+9. El último siempre 1.</p>
+          </div>
+          <div class="card">
+            <h3>Con 16</h3>
+            <p>Queda la tabla de la derecha. Si N cambia, se recalcula con la misma lógica.</p>
+          </div>
+        </div>
+        <table class="pts">
+          <thead><tr><th>Pos</th><th>Pts</th><th>Pos</th><th>Pts</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>25</td><td>9</td><td>8</td></tr>
+            <tr><td>2</td><td>21</td><td>10</td><td>7</td></tr>
+            <tr><td>3</td><td>18</td><td>11</td><td>6</td></tr>
+            <tr><td>4</td><td>15</td><td>12</td><td>5</td></tr>
+            <tr><td>5</td><td>13</td><td>13</td><td>4</td></tr>
+            <tr><td>6</td><td>11</td><td>14</td><td>3</td></tr>
+            <tr><td>7</td><td>10</td><td>15</td><td>2</td></tr>
+            <tr><td>8</td><td>9</td><td>16</td><td>1</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12 replacements -->
+  <section class="slide fill">
+    <div class="bg plain"></div>
+    <div class="content">
+      <div>
+        <p class="kicker">EN LA FECHA</p>
+        <h2>Si alguien no llega</h2>
+      </div>
+      <div class="split">
+        <div class="card accent" style="min-height:220px;display:flex;flex-direction:column;justify-content:center">
+          <h3>F1</h3>
+          <p style="font-size:22px;margin-top:10px">Solo puede reemplazar alguien de la <strong>misma escudería</strong>. Si no hay quien, el asiento queda vacío.</p>
+        </div>
+        <div class="card" style="min-height:220px;display:flex;flex-direction:column;justify-content:center">
+          <h3>F2</h3>
+          <p style="font-size:22px;margin-top:10px">Puede entrar gente nueva que no clasificó.</p>
+        </div>
+      </div>
+      <p class="sub" style="margin-top:18px">El detalle fino de puntos del reemplazo lo cerramos en el reglamento. La idea de fondo es esa.</p>
+    </div>
+  </section>
+
+  <!-- 13 por definir -->
+  <section class="slide center">
+    <div class="bg plain"></div>
+    <div class="content">
+      <p class="kicker">POR DEFINIR</p>
+      <h1 class="soft">Cupos totales<br>y las diez fechas.</h1>
+      <p class="lead">El resto lo vamos cerrando por dentro: reglamento, precio y operación con cada pista.</p>
+    </div>
   </section>
 
 </div>
