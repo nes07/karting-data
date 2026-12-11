@@ -246,7 +246,8 @@
     position: relative;
     border: 1px solid var(--line);
     overflow: hidden;
-    min-height: 280px;
+    min-height: 0;
+    height: 100%;
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
@@ -309,23 +310,26 @@
   .named-item {
     background: var(--card);
     border: 1px solid var(--line);
-    padding: 20px 18px;
-    min-height: 110px;
+    padding: 24px 22px;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
   }
   .named-item .n {
     font-family: var(--head);
-    font-size: 36px;
+    font-size: 48px;
     color: var(--gold);
     line-height: 1;
   }
   .named-item .t {
-    margin-top: 10px;
-    font-size: 20px;
+    margin-top: 12px;
+    font-size: 24px;
     font-weight: 700;
   }
   .named-item .d {
-    margin-top: 6px;
-    font-size: 16px;
+    margin-top: 8px;
+    font-size: 18px;
     color: var(--muted);
   }
   .named-side {
@@ -353,10 +357,14 @@
   .team-block {
     background: var(--card);
     border: 1px solid var(--line);
-    padding: 26px;
+    padding: 28px;
     position: relative;
     overflow: hidden;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
   }
+  .team-block .pair { flex: 1; }
   .team-block::before {
     content: "";
     position: absolute;
@@ -384,37 +392,43 @@
   .pair .seat {
     background: rgba(0,0,0,0.28);
     border: 1px solid var(--line);
-    padding: 16px;
+    padding: 20px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 112px;
   }
   .pair .seat .cat {
     font-family: var(--head);
-    font-size: 12px;
+    font-size: 13px;
     letter-spacing: 0.14em;
     color: var(--gold);
-    margin-bottom: 8px;
+    margin-bottom: 10px;
   }
-  .pair .seat .who { font-size: 22px; font-weight: 700; }
-  .pair .seat .role { margin-top: 6px; font-size: 15px; color: var(--muted); }
+  .pair .seat .who { font-size: 26px; font-weight: 700; }
+  .pair .seat .role { margin-top: 8px; font-size: 16px; color: var(--muted); }
 
   .flow {
     display: grid;
-    gap: 12px;
+    gap: 14px;
+    flex: 1;
+    align-content: stretch;
   }
   .flow .step {
     display: grid;
-    grid-template-columns: 56px 1fr;
-    gap: 14px;
+    grid-template-columns: 72px 1fr;
+    gap: 18px;
     align-items: center;
     background: var(--card);
     border: 1px solid var(--line);
-    padding: 16px 18px;
+    padding: 22px 24px;
   }
   .flow .step b {
     font-family: var(--head);
-    font-size: 28px;
+    font-size: 34px;
     color: var(--gold);
   }
-  .flow .step span { font-size: 18px; color: var(--muted); }
+  .flow .step span { font-size: 22px; color: var(--muted); }
 
   .champs {
     display: grid;
@@ -434,34 +448,36 @@
   .mini {
     background: rgba(20,22,28,0.82);
     border: 1px solid var(--line);
-    padding: 12px 10px 10px;
+    padding: 14px 12px 12px;
     display: flex;
     flex-direction: column;
     min-height: 0;
+    height: 100%;
   }
   .mini h3 {
     font-family: var(--head);
-    font-size: 13px;
+    font-size: 14px;
     letter-spacing: 0.1em;
     color: var(--gold);
-    margin-bottom: 8px;
+    margin-bottom: 10px;
   }
   .mini.rank h3 { color: #ff7a86; }
   table.tiny {
     width: 100%;
     border-collapse: collapse;
     font-variant-numeric: tabular-nums;
-    font-size: 13px;
+    font-size: 15px;
+    flex: 1;
   }
   table.tiny th {
     text-align: left;
     color: var(--muted);
     font-weight: 400;
-    padding: 0 4px 6px;
-    font-size: 11px;
+    padding: 0 4px 8px;
+    font-size: 12px;
   }
   table.tiny td {
-    padding: 3px 4px;
+    padding: 6px 4px;
     border-top: 1px solid rgba(255,255,255,0.06);
     color: var(--text);
   }
