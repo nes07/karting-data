@@ -25,12 +25,11 @@
   }
 
   :root {
-    --bg: #0c0d10;
-    --card: rgba(27, 30, 38, 0.78);
-    --card-solid: #1b1e26;
-    --line: rgba(255, 255, 255, 0.12);
-    --text: #f6f3ec;
-    --muted: #b8bcc8;
+    --bg: #0b0c0f;
+    --panel: rgba(22, 24, 30, 0.72);
+    --line: rgba(255,255,255,0.10);
+    --text: #f5f2ea;
+    --muted: #a9aebc;
     --gold: #e0b85a;
     --red: #e8192c;
     --head: 'Microgramma', 'Arial Narrow', Impact, sans-serif;
@@ -46,449 +45,345 @@
     display: none;
     position: relative;
     height: 100%;
-    padding: 48px 56px 72px;
-    flex-direction: column;
-    justify-content: flex-start;
-    overflow: hidden;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 40px 64px;
   }
   .slide.active { display: flex; }
-  .slide > .content {
-    position: relative;
-    z-index: 2;
-    width: 100%;
-    max-width: 1280px;
-    margin: 0 auto;
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-  }
-  .slide.fill .content { justify-content: space-between; }
-  .slide.center .content { justify-content: center; }
 
   .bg {
     position: absolute;
     inset: 0;
     z-index: 0;
     pointer-events: none;
+    background: #0b0c0f;
   }
   .bg::after {
     content: "";
     position: absolute;
     inset: 0;
     background:
-      radial-gradient(ellipse 80% 60% at 10% 20%, rgba(232, 25, 44, 0.18), transparent 55%),
-      radial-gradient(ellipse 70% 50% at 90% 80%, rgba(224, 184, 90, 0.12), transparent 50%),
-      linear-gradient(180deg, rgba(12,13,16,0.55), rgba(12,13,16,0.92));
+      radial-gradient(ellipse 70% 55% at 50% 35%, rgba(224,184,90,0.08), transparent 60%),
+      radial-gradient(ellipse 50% 45% at 85% 85%, rgba(232,25,44,0.10), transparent 55%);
   }
-  .bg.photo {
+  .bg.blur {
     background-size: cover;
     background-position: center;
-    filter: none;
   }
-  .bg.photo::before {
+  .bg.blur::before {
     content: "";
     position: absolute;
-    inset: -20px;
+    inset: -30px;
     background: inherit;
     background-size: cover;
     background-position: center;
-    filter: blur(28px) saturate(1.15);
+    filter: blur(36px) saturate(1.15) brightness(0.55);
     transform: scale(1.08);
-    opacity: 0.55;
+  }
+  .bg.blur::after {
+    background:
+      linear-gradient(180deg, rgba(11,12,15,0.55), rgba(11,12,15,0.88));
   }
   .bg.mosaic {
     display: grid;
     grid-template-columns: 1fr 1fr;
     grid-template-rows: 1fr 1fr;
   }
-  .bg.mosaic span {
+  .bg.mosaic i {
+    display: block;
     background-size: cover;
     background-position: center;
-    filter: blur(18px) saturate(1.1);
-    opacity: 0.45;
-    transform: scale(1.1);
+    filter: blur(22px) saturate(1.1) brightness(0.45);
+    transform: scale(1.12);
   }
-  .bg.teams {
-    background:
-      radial-gradient(circle at 15% 30%, rgba(75,151,116,0.35), transparent 40%),
-      radial-gradient(circle at 80% 25%, rgba(117,241,211,0.18), transparent 35%),
-      radial-gradient(circle at 70% 75%, rgba(239,135,51,0.22), transparent 40%),
-      radial-gradient(circle at 25% 80%, rgba(213,46,55,0.2), transparent 40%),
-      linear-gradient(160deg, #101114, #161820 50%, #0c0d10);
+  .bg.mosaic::after {
+    background: linear-gradient(180deg, rgba(11,12,15,0.45), rgba(11,12,15,0.86));
   }
   .bg.teams::after {
     background:
-      linear-gradient(180deg, rgba(12,13,16,0.25), rgba(12,13,16,0.75));
+      radial-gradient(circle at 20% 30%, rgba(75,151,116,0.22), transparent 42%),
+      radial-gradient(circle at 80% 70%, rgba(239,135,51,0.16), transparent 40%),
+      linear-gradient(180deg, rgba(11,12,15,0.2), rgba(11,12,15,0.85));
   }
-  .bg.plain::after {
-    background:
-      radial-gradient(ellipse 90% 70% at 50% -10%, rgba(224,184,90,0.1), transparent 45%),
-      radial-gradient(ellipse 60% 50% at 100% 100%, rgba(232,25,44,0.12), transparent 45%),
-      linear-gradient(180deg, #101114, #0c0d10);
+
+  .stage {
+    position: relative;
+    z-index: 1;
+    width: min(1080px, 100%);
+    max-height: calc(100vh - 110px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 28px;
   }
+  .stage.topish { justify-content: flex-start; padding-top: 8px; }
 
   .mark {
     display: flex;
     align-items: center;
-    gap: 12px;
-    margin-bottom: 20px;
+    gap: 10px;
   }
-  .mark i {
-    width: 12px;
-    height: 12px;
-    background: var(--red);
-    display: block;
-  }
+  .mark i { width: 10px; height: 10px; background: var(--red); display: block; }
   .mark b {
     font-family: var(--head);
-    font-size: 16px;
+    font-size: 15px;
     letter-spacing: 0.22em;
-    font-weight: 700;
   }
   .mark b span { color: var(--gold); }
 
   .kicker {
     font-family: var(--head);
-    font-size: 14px;
+    font-size: 13px;
     letter-spacing: 0.2em;
     color: var(--gold);
-    margin-bottom: 14px;
   }
   h1 {
     font-family: var(--head);
-    font-weight: 700;
-    font-size: clamp(52px, 7vw, 92px);
+    font-size: clamp(48px, 6.5vw, 84px);
     line-height: 0.98;
     letter-spacing: 0.02em;
   }
-  h1.soft { font-size: clamp(40px, 5.2vw, 64px); max-width: 16ch; }
   h2 {
     font-family: var(--head);
-    font-weight: 700;
-    font-size: clamp(34px, 4.2vw, 52px);
-    line-height: 1.05;
+    font-size: clamp(30px, 3.8vw, 44px);
+    line-height: 1.08;
     letter-spacing: 0.02em;
-    margin-bottom: 22px;
-    max-width: 22ch;
+    max-width: 18ch;
   }
   .lead {
-    margin-top: 22px;
-    font-size: clamp(22px, 2.2vw, 28px);
+    font-size: clamp(20px, 2vw, 26px);
     line-height: 1.4;
     color: var(--muted);
     max-width: 28ch;
   }
-  .sub { color: var(--muted); font-size: 18px; line-height: 1.45; }
-
-  .hero-bottom {
-    margin-top: auto;
-    padding-top: 40px;
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    gap: 24px;
+  .sub {
+    font-size: 17px;
+    line-height: 1.45;
+    color: var(--muted);
+    max-width: 56ch;
   }
-  .hero-bottom p { font-size: 18px; color: var(--muted); max-width: 36ch; }
 
-  .pill-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
-  .pill {
+  .head {
+    display: grid;
+    gap: 10px;
+  }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    font-size: 14px;
+    color: var(--text);
     border: 1px solid var(--line);
     background: rgba(255,255,255,0.04);
-    padding: 10px 16px;
-    font-size: 16px;
-    color: var(--text);
+    padding: 8px 12px;
   }
-  .pill em { color: var(--gold); font-style: normal; }
+  .chip em { font-style: normal; color: var(--gold); }
 
-  .split {
+  .rows { display: grid; gap: 14px; }
+  .row {
     display: grid;
-    grid-template-columns: 1.15fr 0.85fr;
-    gap: 28px;
-    flex: 1;
-    min-height: 0;
-    align-items: stretch;
+    grid-template-columns: 140px 1fr;
+    gap: 18px;
+    align-items: baseline;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--line);
   }
-  .stack { display: grid; gap: 14px; align-content: start; }
-
-  .card {
-    background: var(--card);
-    border: 1px solid var(--line);
-    backdrop-filter: blur(10px);
-    padding: 22px 24px;
-  }
-  .card.accent { border-left: 4px solid var(--gold); }
-  .card.danger { border-left: 4px solid var(--red); }
-  .card h3 {
+  .row:last-child { border-bottom: 0; padding-bottom: 0; }
+  .row b {
     font-family: var(--head);
-    font-size: 20px;
-    letter-spacing: 0.04em;
-    margin-bottom: 8px;
-  }
-  .card p, .card li { font-size: 19px; line-height: 1.4; color: var(--muted); }
-  .card strong { color: var(--text); font-weight: 700; }
-
-  .big-num {
-    font-family: var(--head);
-    font-size: clamp(64px, 8vw, 96px);
+    font-size: 16px;
+    letter-spacing: 0.06em;
     color: var(--gold);
-    line-height: 0.9;
   }
+  .row span { font-size: 19px; color: var(--muted); line-height: 1.4; }
+  .row strong { color: var(--text); font-weight: 700; }
 
-  .tracks {
+  .gallery {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 14px;
-    flex: 1;
-    min-height: 0;
   }
-  .track {
-    position: relative;
-    border: 1px solid var(--line);
+  .shot {
+    display: grid;
+    gap: 10px;
+  }
+  .shot .frame {
+    aspect-ratio: 4 / 3;
     overflow: hidden;
-    min-height: 0;
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
+    border: 1px solid var(--line);
+    background: #15171d;
   }
-  .track img {
-    position: absolute;
-    inset: 0;
+  .shot img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    filter: saturate(1.05);
-    transform: scale(1.02);
+    display: block;
   }
-  .track .shade {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, transparent 30%, rgba(8,9,12,0.92));
+  .shot .cap {
+    display: grid;
+    gap: 2px;
   }
-  .track .meta {
-    position: relative;
-    z-index: 1;
-    padding: 18px;
-  }
-  .track .meta .when {
+  .shot .cap .tag {
     font-family: var(--head);
-    font-size: 12px;
+    font-size: 11px;
     letter-spacing: 0.14em;
     color: var(--gold);
-    margin-bottom: 6px;
   }
-  .track .meta .where {
-    font-size: 22px;
-    font-weight: 700;
-  }
-  .track.final .meta .when { color: #ff7a86; }
+  .shot.final .cap .tag { color: #ff8a93; }
+  .shot .cap .name { font-size: 16px; font-weight: 700; }
 
   .cal {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 14px;
-  }
-  .cal .card .dates {
-    margin-top: 12px;
-    font-size: 20px;
-    color: var(--text);
-    line-height: 1.5;
-  }
-
-  .named {
-    display: grid;
-    grid-template-columns: 1.4fr 1fr;
     gap: 18px;
-    flex: 1;
   }
-  .named-list {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-  }
-  .named-item {
-    background: var(--card);
-    border: 1px solid var(--line);
-    padding: 24px 22px;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-  }
-  .named-item .n {
+  .cal article { display: grid; gap: 8px; }
+  .cal .tag {
     font-family: var(--head);
-    font-size: 48px;
-    color: var(--gold);
-    line-height: 1;
-  }
-  .named-item .t {
-    margin-top: 12px;
-    font-size: 24px;
-    font-weight: 700;
-  }
-  .named-item .d {
-    margin-top: 8px;
-    font-size: 18px;
-    color: var(--muted);
-  }
-  .named-side {
-    background: linear-gradient(160deg, rgba(224,184,90,0.16), rgba(27,30,38,0.7));
-    border: 1px solid var(--line);
-    padding: 28px 24px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-  }
-  .named-side h3 {
-    font-family: var(--head);
-    font-size: 28px;
-    margin-bottom: 14px;
-  }
-  .named-side p { font-size: 20px; color: var(--muted); line-height: 1.45; }
-
-  .example {
-    display: grid;
-    grid-template-columns: 1.1fr 0.9fr;
-    gap: 22px;
-    flex: 1;
-    min-height: 0;
-  }
-  .team-block {
-    background: var(--card);
-    border: 1px solid var(--line);
-    padding: 28px;
-    position: relative;
-    overflow: hidden;
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-  }
-  .team-block .pair { flex: 1; }
-  .team-block::before {
-    content: "";
-    position: absolute;
-    left: 0; top: 0; bottom: 0;
-    width: 8px;
-    background: #4B9774;
-  }
-  .team-block .brand {
-    font-family: var(--head);
-    font-size: 14px;
-    letter-spacing: 0.16em;
-    color: var(--gold);
-    margin-bottom: 8px;
-  }
-  .team-block h3 {
-    font-family: var(--head);
-    font-size: 36px;
-    margin-bottom: 18px;
-  }
-  .pair {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-  }
-  .pair .seat {
-    background: rgba(0,0,0,0.28);
-    border: 1px solid var(--line);
-    padding: 20px 18px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    min-height: 112px;
-  }
-  .pair .seat .cat {
-    font-family: var(--head);
-    font-size: 13px;
+    font-size: 12px;
     letter-spacing: 0.14em;
     color: var(--gold);
-    margin-bottom: 10px;
   }
-  .pair .seat .who { font-size: 26px; font-weight: 700; }
-  .pair .seat .role { margin-top: 8px; font-size: 16px; color: var(--muted); }
+  .cal h3 { font-size: 22px; font-weight: 700; }
+  .cal p { font-size: 17px; color: var(--muted); line-height: 1.45; }
 
-  .flow {
+  .steps { display: grid; gap: 12px; }
+  .step {
     display: grid;
+    grid-template-columns: 42px 1fr;
     gap: 14px;
-    flex: 1;
-    align-content: stretch;
+    align-items: start;
   }
-  .flow .step {
-    display: grid;
-    grid-template-columns: 72px 1fr;
-    gap: 18px;
-    align-items: center;
-    background: var(--card);
-    border: 1px solid var(--line);
-    padding: 22px 24px;
-  }
-  .flow .step b {
+  .step b {
     font-family: var(--head);
-    font-size: 34px;
+    font-size: 22px;
     color: var(--gold);
+    line-height: 1.2;
   }
-  .flow .step span { font-size: 22px; color: var(--muted); }
-
-  .champs {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
-  }
-  .champs .card { min-height: 120px; }
-  .champs .card.wide { grid-column: span 1; }
+  .step span { font-size: 18px; color: var(--muted); line-height: 1.4; }
+  .step strong { color: var(--text); }
 
   .tables {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 10px;
-    flex: 1;
-    min-height: 0;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    width: 100%;
   }
-  .mini {
-    background: rgba(20,22,28,0.82);
-    border: 1px solid var(--line);
-    padding: 14px 12px 12px;
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-    height: 100%;
-  }
-  .mini h3 {
+  .tbl { min-width: 0; }
+  .tbl h3 {
     font-family: var(--head);
-    font-size: 14px;
-    letter-spacing: 0.1em;
+    font-size: 12px;
+    letter-spacing: 0.12em;
     color: var(--gold);
-    margin-bottom: 10px;
+    margin-bottom: 8px;
   }
-  .mini.rank h3 { color: #ff7a86; }
+  .tbl.rank h3 { color: #ff8a93; }
   table.tiny {
     width: 100%;
     border-collapse: collapse;
     font-variant-numeric: tabular-nums;
-    font-size: 15px;
-    flex: 1;
+    font-size: 13px;
   }
   table.tiny th {
     text-align: left;
     color: var(--muted);
     font-weight: 400;
-    padding: 0 4px 8px;
-    font-size: 12px;
+    font-size: 11px;
+    padding: 0 2px 6px;
   }
   table.tiny td {
-    padding: 6px 4px;
-    border-top: 1px solid rgba(255,255,255,0.06);
-    color: var(--text);
+    padding: 4px 2px;
+    border-top: 1px solid rgba(255,255,255,0.07);
   }
   table.tiny td.r { text-align: right; color: var(--muted); }
-  table.tiny tr.top td { color: var(--gold); font-weight: 700; }
+  table.tiny tr.hi td { color: var(--gold); font-weight: 700; }
 
-  .pts-grid {
+  .named {
     display: grid;
-    grid-template-columns: 1.1fr 1fr;
-    gap: 24px;
-    flex: 1;
+    grid-template-columns: 1.35fr 0.9fr;
+    gap: 36px;
+    align-items: center;
+  }
+  .named-list { display: grid; gap: 18px; }
+  .named-item {
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    gap: 14px;
+    align-items: start;
+  }
+  .named-item .n {
+    font-family: var(--head);
+    font-size: 40px;
+    color: var(--gold);
+    line-height: 1;
+  }
+  .named-item .t { font-size: 22px; font-weight: 700; }
+  .named-item .d { margin-top: 4px; font-size: 16px; color: var(--muted); line-height: 1.35; }
+  .aside {
+    border-left: 1px solid var(--line);
+    padding-left: 28px;
+    display: grid;
+    gap: 12px;
+  }
+  .aside h3 {
+    font-family: var(--head);
+    font-size: 18px;
+    letter-spacing: 0.06em;
+    color: var(--gold);
+  }
+  .aside p { font-size: 17px; color: var(--muted); line-height: 1.45; }
+
+  .team {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 32px;
+    align-items: center;
+  }
+  .team-card {
+    border-left: 6px solid #4B9774;
+    padding-left: 22px;
+  }
+  .team-card .brand {
+    font-family: var(--head);
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+  .team-card h3 {
+    font-family: var(--head);
+    font-size: 34px;
+    margin-bottom: 18px;
+  }
+  .seats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 18px;
+  }
+  .seat .cat {
+    font-family: var(--head);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    color: var(--gold);
+  }
+  .seat .who { font-size: 20px; font-weight: 700; margin-top: 4px; }
+
+  .champs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px 28px;
+  }
+  .champs article { display: grid; gap: 6px; }
+  .champs h3 {
+    font-family: var(--head);
+    font-size: 18px;
+    letter-spacing: 0.04em;
+  }
+  .champs p { font-size: 16px; color: var(--muted); line-height: 1.4; }
+
+  .pts-wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
     align-items: center;
   }
   .pts {
@@ -498,237 +393,214 @@
   }
   .pts th, .pts td {
     text-align: right;
-    padding: 7px 10px;
+    padding: 6px 8px;
     border-bottom: 1px solid var(--line);
-    font-size: 18px;
+    font-size: 17px;
   }
   .pts th:first-child, .pts td:first-child { text-align: left; }
   .pts th {
-    color: var(--gold);
     font-family: var(--head);
-    font-size: 13px;
-    letter-spacing: 0.08em;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    color: var(--gold);
   }
+
+  .two {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+  }
+  .two h3 {
+    font-family: var(--head);
+    font-size: 22px;
+    margin-bottom: 8px;
+  }
+  .two p { font-size: 18px; color: var(--muted); line-height: 1.4; }
 
   .chrome {
     position: fixed;
     left: 0; right: 0; bottom: 0;
-    height: 52px;
+    height: 48px;
     z-index: 5;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 28px;
-    background: rgba(8,9,12,0.92);
-    border-top: 1px solid rgba(255,255,255,0.1);
+    padding: 0 24px;
+    background: rgba(8,9,12,0.9);
+    border-top: 1px solid rgba(255,255,255,0.08);
     color: var(--muted);
-    font-size: 15px;
-    backdrop-filter: blur(8px);
+    font-size: 14px;
   }
-  .dots { display: flex; gap: 8px; }
+  .dots { display: flex; gap: 7px; }
   .dots button {
-    width: 10px; height: 10px;
-    border-radius: 50%;
-    border: 0;
-    background: #6d7280;
-    cursor: pointer;
+    width: 8px; height: 8px; border-radius: 50%; border: 0;
+    background: #5c6170; cursor: pointer;
   }
   .dots button.on { background: var(--gold); }
   .navbtn {
     background: transparent;
     color: var(--text);
-    border: 1px solid rgba(255,255,255,0.2);
+    border: 1px solid rgba(255,255,255,0.18);
     font-family: var(--body);
-    font-size: 15px;
-    padding: 6px 12px;
+    font-size: 14px;
+    padding: 5px 10px;
     cursor: pointer;
   }
 
-  @media (max-width: 980px) {
-    .slide { padding: 28px 18px 68px; }
-    .split, .named, .example, .pts-grid, .tracks, .tables, .cal, .champs, .named-list {
+  @media (max-width: 900px) {
+    .gallery, .cal, .tables, .named, .team, .pts-wrap, .two, .champs {
       grid-template-columns: 1fr 1fr;
     }
-    .tracks { grid-template-columns: 1fr 1fr; }
     .tables { grid-template-columns: 1fr 1fr; }
+    .row { grid-template-columns: 1fr; gap: 4px; }
   }
 </style>
 </head>
 <body>
 <div class="deck" id="deck">
 
-  <!-- 1 -->
-  <section class="slide center active">
-    <div class="bg plain"></div>
-    <div class="content">
+  <section class="slide active">
+    <div class="bg"></div>
+    <div class="stage">
       <div class="mark"><i></i><b>GK<span>D</span></b></div>
-      <h1>GKD 2027</h1>
-      <p class="lead">Seguir corriendo. Seguir creciendo. Más pistas.</p>
+      <div>
+        <h1>GKD 2027</h1>
+        <p class="lead" style="margin-top:18px">Seguir corriendo. Seguir creciendo. Más pistas.</p>
+      </div>
     </div>
   </section>
 
-  <!-- 2 -->
-  <section class="slide fill">
+  <section class="slide">
     <div class="bg mosaic">
-      <span style="background-image:url('assets/tracks/speedpark.jpg')"></span>
-      <span style="background-image:url('assets/tracks/eliseo.jpg')"></span>
-      <span style="background-image:url('assets/tracks/km42.jpg')"></span>
-      <span style="background-image:url('assets/tracks/sportkart390.jpg')"></span>
+      <i style="background-image:url('assets/tracks/speedpark.jpg')"></i>
+      <i style="background-image:url('assets/tracks/eliseo.jpg')"></i>
+      <i style="background-image:url('assets/tracks/km42.jpg')"></i>
+      <i style="background-image:url('assets/tracks/sportkart390.jpg')"></i>
     </div>
-    <div class="content">
-      <div>
+    <div class="stage">
+      <div class="head">
         <p class="kicker">EL FORMATO</p>
-        <h1 class="soft">F1 y F2.<br>Tres pistas.<br>Escuderías de cuatro.</h1>
+        <h1 style="font-size:clamp(36px,4.8vw,58px);max-width:14ch">F1 y F2.<br>Tres pistas.<br>Escuderías de cuatro.</h1>
       </div>
-      <div class="pill-row">
-        <div class="pill"><em>F1</em> + <em>F2</em></div>
-        <div class="pill">Speedpark · Paine · Eliseo</div>
-        <div class="pill">2 + 2 por escudería</div>
+      <div class="chips">
+        <div class="chip"><em>F1</em> + <em>F2</em></div>
+        <div class="chip">Speedpark · Paine · Eliseo</div>
+        <div class="chip">2 + 2 por escudería</div>
       </div>
     </div>
   </section>
 
-  <!-- 3 -->
-  <section class="slide fill">
-    <div class="bg plain"></div>
-    <div class="content">
-      <div>
+  <section class="slide">
+    <div class="bg"></div>
+    <div class="stage">
+      <div class="head">
         <p class="kicker">LA TEMPORADA</p>
         <h2>Dos categorías del mismo tamaño</h2>
       </div>
-      <div class="split">
-        <div class="stack">
-          <div class="card accent">
-            <h3>F1 y F2</h3>
-            <p>Misma cantidad de pilotos en cada una. Todavía se está viendo el número exacto; <strong>por ahora asumimos 16 y 16</strong>.</p>
-          </div>
-          <div class="card">
-            <h3>Diez fechas</h3>
-            <p>Campeonato sin descarte. Las diez cuentan.</p>
-          </div>
-          <div class="card">
-            <h3>Vuelta rápida</h3>
-            <p>Se mantiene todo el año, aparte de los puntajes de carrera.</p>
-          </div>
+      <div class="rows">
+        <div class="row">
+          <b>F1 / F2</b>
+          <span>Misma cantidad de pilotos. Todavía se confirma el número; <strong>por ahora asumimos 16 y 16</strong>.</span>
         </div>
-        <div class="card" style="display:flex;flex-direction:column;justify-content:center;gap:18px">
-          <div>
-            <div class="big-num">10</div>
-            <p class="sub" style="margin-top:10px">fechas de liga</p>
-          </div>
-          <div>
-            <div class="big-num" style="font-size:64px;color:var(--text)">16</div>
-            <p class="sub" style="margin-top:10px">pilotos por categoría<br>(provisorio)</p>
-          </div>
+        <div class="row">
+          <b>10 FECHAS</b>
+          <span>Campeonato sin descarte. Cuentan todas.</span>
+        </div>
+        <div class="row">
+          <b>VUELTA RÁPIDA</b>
+          <span>Se mantiene todo el año, aparte de los puntos de carrera.</span>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 4 -->
-  <section class="slide fill">
-    <div class="bg plain"></div>
-    <div class="content">
-      <div>
+  <section class="slide">
+    <div class="bg"></div>
+    <div class="stage">
+      <div class="head">
         <p class="kicker">DÓNDE</p>
         <h2>Tres pistas + el kartódromo</h2>
-        <p class="sub" style="margin-bottom:18px">La liga y la clasificatoria viven en tres sedes. Sportkart390 cierra el año, fuera del ranking de pistas.</p>
+        <p class="sub">Liga y clasificatoria en tres sedes. Sportkart390 cierra el año, fuera del ranking.</p>
       </div>
-      <div class="tracks">
-        <article class="track">
-          <img src="assets/tracks/speedpark.jpg" alt="Speedpark">
-          <div class="shade"></div>
-          <div class="meta">
-            <div class="when">LIGA + CLASIFICATORIA</div>
-            <div class="where">Speedpark</div>
-          </div>
-        </article>
-        <article class="track">
-          <img src="assets/tracks/km42.jpg" alt="Km42 Paine">
-          <div class="shade"></div>
-          <div class="meta">
-            <div class="when">LIGA + CLASIFICATORIA</div>
-            <div class="where">Km42 Paine</div>
-          </div>
-        </article>
-        <article class="track">
-          <img src="assets/tracks/eliseo.jpg" alt="Eliseo eKarts">
-          <div class="shade"></div>
-          <div class="meta">
-            <div class="when">LIGA + CLASIFICATORIA</div>
-            <div class="where">Eliseo eKarts</div>
-          </div>
-        </article>
-        <article class="track final">
-          <img src="assets/tracks/sportkart390.jpg" alt="Sportkart390">
-          <div class="shade"></div>
-          <div class="meta">
-            <div class="when">CIERRE · FUERA DEL RANKING</div>
-            <div class="where">Sportkart390</div>
-          </div>
-        </article>
+      <div class="gallery">
+        <figure class="shot">
+          <div class="frame"><img src="assets/tracks/speedpark.jpg" alt="Speedpark"></div>
+          <figcaption class="cap"><div class="tag">LIGA + CLASIFICATORIA</div><div class="name">Speedpark</div></figcaption>
+        </figure>
+        <figure class="shot">
+          <div class="frame"><img src="assets/tracks/km42.jpg" alt="Km42 Paine"></div>
+          <figcaption class="cap"><div class="tag">LIGA + CLASIFICATORIA</div><div class="name">Km42 Paine</div></figcaption>
+        </figure>
+        <figure class="shot">
+          <div class="frame"><img src="assets/tracks/eliseo.jpg" alt="Eliseo eKarts"></div>
+          <figcaption class="cap"><div class="tag">LIGA + CLASIFICATORIA</div><div class="name">Eliseo eKarts</div></figcaption>
+        </figure>
+        <figure class="shot final">
+          <div class="frame"><img src="assets/tracks/sportkart390.jpg" alt="Sportkart390"></div>
+          <figcaption class="cap"><div class="tag">CIERRE · FUERA DEL RANKING</div><div class="name">Sportkart390</div></figcaption>
+        </figure>
       </div>
     </div>
   </section>
 
-  <!-- 5 -->
-  <section class="slide fill">
-    <div class="bg photo" style="background-image:url('assets/tracks/speedpark.jpg')"></div>
-    <div class="content">
-      <div>
+  <section class="slide">
+    <div class="bg blur" style="background-image:url('assets/tracks/speedpark.jpg')"></div>
+    <div class="stage">
+      <div class="head">
         <p class="kicker">PRETEMPORADA</p>
         <h2>Doce fechas para clasificar</h2>
-        <p class="sub" style="margin-bottom:18px">Enero a marzo. Hay que aparecer al menos una vez en las tres pistas. Si no, no entras.</p>
+        <p class="sub">Enero a marzo. Hay que ir al menos una vez a las tres pistas.</p>
       </div>
       <div class="cal">
-        <div class="card accent">
-          <h3>Speedpark</h3>
-          <div class="dates">3 ene · 24 ene<br>14 feb · 7 mar</div>
-        </div>
-        <div class="card accent">
-          <h3>Km42 Paine</h3>
-          <div class="dates">10 ene · 31 ene<br>21 feb · 14 mar</div>
-        </div>
-        <div class="card accent">
-          <h3>Eliseo eKarts</h3>
-          <div class="dates">17 ene · 7 feb<br>28 feb · 21 mar</div>
-        </div>
+        <article>
+          <div class="tag">SPEEDPARK</div>
+          <h3>4 fechas</h3>
+          <p>3 ene · 24 ene<br>14 feb · 7 mar</p>
+        </article>
+        <article>
+          <div class="tag">KM42 PAINE</div>
+          <h3>4 fechas</h3>
+          <p>10 ene · 31 ene<br>21 feb · 14 mar</p>
+        </article>
+        <article>
+          <div class="tag">ELISEO EKARTS</div>
+          <h3>4 fechas</h3>
+          <p>17 ene · 7 feb<br>28 feb · 21 mar</p>
+        </article>
       </div>
     </div>
   </section>
 
-  <!-- 6 -->
-  <section class="slide fill">
-    <div class="bg plain"></div>
-    <div class="content">
-      <div>
+  <section class="slide">
+    <div class="bg"></div>
+    <div class="stage">
+      <div class="head">
         <p class="kicker">CÓMO SE ORDENA</p>
         <h2>Mejor vuelta por pista</h2>
       </div>
-      <div class="flow">
-        <div class="step"><b>01</b><span>En cada pista tomamos tu <strong style="color:var(--text)">mejor vuelta</strong> de las cuatro fechas.</span></div>
-        <div class="step"><b>02</b><span>Ese orden recibe puntos (misma tabla que la liga).</span></div>
-        <div class="step"><b>03</b><span>Sumas las tres pistas. Ahí queda el ranking de clasificatoria.</span></div>
-        <div class="step"><b>04</b><span>Desempate: más primeros → mejor segundo → menor gap % al más rápido de cada pista.</span></div>
+      <div class="steps">
+        <div class="step"><b>01</b><span>En cada pista, tu <strong>mejor vuelta</strong> de las cuatro fechas.</span></div>
+        <div class="step"><b>02</b><span>Ese orden recibe puntos.</span></div>
+        <div class="step"><b>03</b><span>Sumas las tres pistas → ranking de clasificatoria.</span></div>
+        <div class="step"><b>04</b><span>Desempate: más primeros → mejor segundo → menor gap %.</span></div>
       </div>
     </div>
   </section>
 
-  <!-- 7 example tables -->
-  <section class="slide fill">
-    <div class="bg plain"></div>
-    <div class="content">
-      <div>
+  <section class="slide">
+    <div class="bg"></div>
+    <div class="stage">
+      <div class="head">
         <p class="kicker">EJEMPLO</p>
-        <h2 style="margin-bottom:8px;font-size:clamp(28px,3.4vw,40px)">Tres pistas, una suma</h2>
-        <p class="sub" style="margin-bottom:12px">Nombres reales, órdenes inventados para mostrar la mecánica. Tabla de puntos con N=16.</p>
+        <h2 style="max-width:22ch">Tres pistas, una suma</h2>
+        <p class="sub">Nombres reales. Órdenes inventados para mostrar la mecánica.</p>
       </div>
       <div class="tables">
-        <div class="mini">
+        <div class="tbl">
           <h3>SPEEDPARK</h3>
           <table class="tiny">
             <tr><th>#</th><th>Piloto</th><th class="r">Pts</th></tr>
-            <tr class="top"><td>1</td><td>NICO E</td><td class="r">25</td></tr>
+            <tr class="hi"><td>1</td><td>NICO E</td><td class="r">25</td></tr>
             <tr><td>2</td><td>ADOLFO</td><td class="r">21</td></tr>
             <tr><td>3</td><td>TULI</td><td class="r">18</td></tr>
             <tr><td>4</td><td>JAVIER V</td><td class="r">15</td></tr>
@@ -740,11 +612,11 @@
             <tr><td>10</td><td>GIORGIO</td><td class="r">7</td></tr>
           </table>
         </div>
-        <div class="mini">
+        <div class="tbl">
           <h3>KM42</h3>
           <table class="tiny">
             <tr><th>#</th><th>Piloto</th><th class="r">Pts</th></tr>
-            <tr class="top"><td>1</td><td>ADOLFO</td><td class="r">25</td></tr>
+            <tr class="hi"><td>1</td><td>ADOLFO</td><td class="r">25</td></tr>
             <tr><td>2</td><td>JAVIER V</td><td class="r">21</td></tr>
             <tr><td>3</td><td>NICO E</td><td class="r">18</td></tr>
             <tr><td>4</td><td>PAO</td><td class="r">15</td></tr>
@@ -756,11 +628,11 @@
             <tr><td>10</td><td>CRIS</td><td class="r">7</td></tr>
           </table>
         </div>
-        <div class="mini">
+        <div class="tbl">
           <h3>ELISEO</h3>
           <table class="tiny">
             <tr><th>#</th><th>Piloto</th><th class="r">Pts</th></tr>
-            <tr class="top"><td>1</td><td>TULI</td><td class="r">25</td></tr>
+            <tr class="hi"><td>1</td><td>TULI</td><td class="r">25</td></tr>
             <tr><td>2</td><td>NICO E</td><td class="r">21</td></tr>
             <tr><td>3</td><td>PAO</td><td class="r">18</td></tr>
             <tr><td>4</td><td>ADOLFO</td><td class="r">15</td></tr>
@@ -772,11 +644,11 @@
             <tr><td>10</td><td>GIORGIO</td><td class="r">7</td></tr>
           </table>
         </div>
-        <div class="mini rank">
+        <div class="tbl rank">
           <h3>RANKING</h3>
           <table class="tiny">
             <tr><th>#</th><th>Piloto</th><th class="r">Σ</th></tr>
-            <tr class="top"><td>1</td><td>NICO E</td><td class="r">64</td></tr>
+            <tr class="hi"><td>1</td><td>NICO E</td><td class="r">64</td></tr>
             <tr><td>2</td><td>ADOLFO</td><td class="r">61</td></tr>
             <tr><td>3</td><td>TULI</td><td class="r">56</td></tr>
             <tr><td>4</td><td>JAVIER V</td><td class="r">47</td></tr>
@@ -792,133 +664,117 @@
     </div>
   </section>
 
-  <!-- 8 named cups -->
-  <section class="slide fill">
-    <div class="bg plain"></div>
-    <div class="content">
-      <div>
+  <section class="slide">
+    <div class="bg"></div>
+    <div class="stage">
+      <div class="head">
         <p class="kicker">ENTRADA A F1</p>
         <h2>Siete cupos nombrados</h2>
-        <p class="sub" style="margin-bottom:16px">Estos siete entran sí o sí (si pueden y cumplieron las tres pistas). El resto de F1 lo llena el ranking.</p>
       </div>
       <div class="named">
         <div class="named-list">
           <div class="named-item">
             <div class="n">1</div>
-            <div class="t">Campeón F1</div>
-            <div class="d">Se define el 12 de diciembre.</div>
+            <div>
+              <div class="t">Campeón F1</div>
+              <div class="d">Se define el 12 de diciembre.</div>
+            </div>
           </div>
           <div class="named-item">
             <div class="n">3</div>
-            <div class="t">Podio F2</div>
-            <div class="d">Los tres del podio de F2 2026.</div>
+            <div>
+              <div class="t">Podio F2</div>
+              <div class="d">Los tres del podio de F2 2026.</div>
+            </div>
           </div>
-          <div class="named-item" style="grid-column:1 / -1">
+          <div class="named-item">
             <div class="n">3</div>
-            <div class="t">Mejor de cada pista</div>
-            <div class="d">Uno en Speedpark, uno en Paine, uno en Eliseo — según la clasificatoria.</div>
+            <div>
+              <div class="t">Mejor de cada pista</div>
+              <div class="d">Uno por Speedpark, Paine y Eliseo.</div>
+            </div>
           </div>
         </div>
-        <div class="named-side">
-          <h3>Después, el ranking</h3>
-          <p>Los nombrados no “gastan” un puesto del ranking si también están arriba: la lista baja un lugar más.</p>
-          <p style="margin-top:14px">Si un nombrado no puede, su cupo se libera y entra el siguiente del ranking.</p>
-          <p style="margin-top:14px"><strong style="color:var(--text)">F2</strong> son los siguientes N después de llenar F1.</p>
+        <div class="aside">
+          <h3>DESPUÉS, EL RANKING</h3>
+          <p>Esos siete entran nombrados. El resto de F1 lo llena el ranking.</p>
+          <p>Si un nombrado también está arriba, no gasta cupo del ranking: la lista baja uno más.</p>
+          <p>F2 son los siguientes N.</p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 9 teams -->
-  <section class="slide fill">
+  <section class="slide">
     <div class="bg teams"></div>
-    <div class="content">
-      <div>
+    <div class="stage">
+      <div class="head">
         <p class="kicker">ESCUDERÍAS</p>
         <h2>Cuatro pilotos, una banda</h2>
       </div>
-      <div class="example">
-        <div class="team-block">
+      <div class="team">
+        <div class="team-card">
           <div class="brand">EJEMPLO</div>
           <h3>Aston Martin</h3>
-          <div class="pair">
-            <div class="seat">
-              <div class="cat">F1</div>
-              <div class="who">NICO E</div>
-              <div class="role">Titular</div>
-            </div>
-            <div class="seat">
-              <div class="cat">F1</div>
-              <div class="who">GARUTI</div>
-              <div class="role">Titular</div>
-            </div>
-            <div class="seat">
-              <div class="cat">F2</div>
-              <div class="who">JUAN</div>
-              <div class="role">Titular</div>
-            </div>
-            <div class="seat">
-              <div class="cat">F2</div>
-              <div class="who">STEPH</div>
-              <div class="role">Titular</div>
-            </div>
+          <div class="seats">
+            <div class="seat"><div class="cat">F1</div><div class="who">NICO E</div></div>
+            <div class="seat"><div class="cat">F1</div><div class="who">GARUTI</div></div>
+            <div class="seat"><div class="cat">F2</div><div class="who">JUAN</div></div>
+            <div class="seat"><div class="cat">F2</div><div class="who">STEPH</div></div>
           </div>
-          <p class="sub" style="margin-top:16px">Los cuatro usan la misma banda de color.</p>
         </div>
-        <div class="stack">
-          <div class="card accent">
-            <h3>Cómo se arman</h3>
-            <p>En cada categoría: el mejor del ranking con el peor, el 2° con el penúltimo, y así.</p>
+        <div class="rows">
+          <div class="row" style="grid-template-columns:1fr;gap:6px">
+            <b>ARMADO</b>
+            <span>En cada categoría: mejor con peor, 2° con penúltimo, y así.</span>
           </div>
-          <div class="card">
-            <h3>Gemelos</h3>
-            <p>El equipo 1 de F1 es el gemelo del equipo 1 de F2. Misma escudería arriba y abajo.</p>
+          <div class="row" style="grid-template-columns:1fr;gap:6px">
+            <b>GEMELOS</b>
+            <span>El equipo 1 de F1 es gemelo del equipo 1 de F2.</span>
           </div>
-          <div class="card">
-            <h3>Escudería</h3>
-            <p>Los cuatro suman al campeonato de escudería en las diez fechas.</p>
+          <div class="row" style="grid-template-columns:1fr;gap:6px">
+            <b>BANDA</b>
+            <span>Los cuatro llevan el mismo color.</span>
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 10 championships -->
-  <section class="slide fill">
-    <div class="bg plain"></div>
-    <div class="content">
-      <div>
+  <section class="slide">
+    <div class="bg"></div>
+    <div class="stage">
+      <div class="head">
         <p class="kicker">QUÉ SE PELEA</p>
         <h2>Cinco campeonatos + VR</h2>
       </div>
       <div class="champs">
-        <div class="card accent"><h3>F1</h3><p>Pilotos de la categoría de arriba.</p></div>
-        <div class="card accent"><h3>F2</h3><p>Pilotos de la categoría de abajo.</p></div>
-        <div class="card"><h3>Equipos F1</h3><p>La dupla de F1 de cada escudería.</p></div>
-        <div class="card"><h3>Equipos F2</h3><p>La dupla de F2 de cada escudería.</p></div>
-        <div class="card"><h3>Escudería</h3><p>Los cuatro juntos.</p></div>
-        <div class="card danger"><h3>Vuelta rápida</h3><p>Todo el año, sin mezclarse con los puntos de carrera.</p></div>
+        <article><h3>F1</h3><p>Pilotos de arriba.</p></article>
+        <article><h3>F2</h3><p>Pilotos de abajo.</p></article>
+        <article><h3>Equipos F1</h3><p>La dupla de F1.</p></article>
+        <article><h3>Equipos F2</h3><p>La dupla de F2.</p></article>
+        <article><h3>Escudería</h3><p>Los cuatro suman.</p></article>
+        <article><h3>Vuelta rápida</h3><p>Todo el año, aparte.</p></article>
       </div>
     </div>
   </section>
 
-  <!-- 11 points -->
-  <section class="slide fill">
-    <div class="bg plain"></div>
-    <div class="content">
-      <div>
-        <p class="kicker">PUNTOS DE CARRERA</p>
+  <section class="slide">
+    <div class="bg"></div>
+    <div class="stage">
+      <div class="head">
+        <p class="kicker">PUNTOS</p>
         <h2>Podio más cargado</h2>
       </div>
-      <div class="pts-grid">
-        <div class="stack">
-          <div class="card accent">
-            <h3>La regla</h3>
-            <p>Del último al 6° baja de a 1. Del 6° al 1° los saltos son 2, 2, 3, 3 y 4. El primero vale N+9. El último siempre 1.</p>
+      <div class="pts-wrap">
+        <div class="rows">
+          <div class="row" style="grid-template-columns:1fr;gap:6px">
+            <b>REGLA</b>
+            <span>Del último al 6° baja de a 1. Del 6° al 1°: saltos 2, 2, 3, 3 y 4. Primero = N+9. Último = 1.</span>
           </div>
-          <div class="card">
-            <h3>Con 16</h3>
-            <p>Queda la tabla de la derecha. Si N cambia, se recalcula con la misma lógica.</p>
+          <div class="row" style="grid-template-columns:1fr;gap:6px">
+            <b>CON 16</b>
+            <span>Queda la tabla de la derecha. Si N cambia, misma lógica.</span>
           </div>
         </div>
         <table class="pts">
@@ -938,35 +794,34 @@
     </div>
   </section>
 
-  <!-- 12 replacements -->
-  <section class="slide fill">
-    <div class="bg plain"></div>
-    <div class="content">
-      <div>
+  <section class="slide">
+    <div class="bg"></div>
+    <div class="stage">
+      <div class="head">
         <p class="kicker">EN LA FECHA</p>
         <h2>Si alguien no llega</h2>
       </div>
-      <div class="split">
-        <div class="card accent" style="min-height:220px;display:flex;flex-direction:column;justify-content:center">
+      <div class="two">
+        <div>
           <h3>F1</h3>
-          <p style="font-size:22px;margin-top:10px">Solo puede reemplazar alguien de la <strong>misma escudería</strong>. Si no hay quien, el asiento queda vacío.</p>
+          <p>Solo alguien de la misma escudería. Si no hay quien, el asiento queda vacío.</p>
         </div>
-        <div class="card" style="min-height:220px;display:flex;flex-direction:column;justify-content:center">
+        <div>
           <h3>F2</h3>
-          <p style="font-size:22px;margin-top:10px">Puede entrar gente nueva que no clasificó.</p>
+          <p>Puede entrar gente nueva que no clasificó.</p>
         </div>
       </div>
-      <p class="sub" style="margin-top:18px">El detalle fino de puntos del reemplazo lo cerramos en el reglamento. La idea de fondo es esa.</p>
     </div>
   </section>
 
-  <!-- 13 por definir -->
-  <section class="slide center">
-    <div class="bg plain"></div>
-    <div class="content">
-      <p class="kicker">POR DEFINIR</p>
-      <h1 class="soft">Cupos totales<br>y las diez fechas.</h1>
-      <p class="lead">El resto lo vamos cerrando por dentro: reglamento, precio y operación con cada pista.</p>
+  <section class="slide">
+    <div class="bg"></div>
+    <div class="stage">
+      <div class="head">
+        <p class="kicker">POR DEFINIR</p>
+        <h1 style="font-size:clamp(36px,4.6vw,56px);max-width:14ch">Cupos totales<br>y las diez fechas.</h1>
+        <p class="lead" style="margin-top:18px">El resto lo cerramos por dentro.</p>
+      </div>
     </div>
   </section>
 
@@ -986,7 +841,6 @@
   const dots = document.getElementById('dots');
   const count = document.getElementById('count');
   let i = 0;
-
   slides.forEach((_, n) => {
     const b = document.createElement('button');
     b.type = 'button';
@@ -994,14 +848,12 @@
     b.addEventListener('click', () => go(n));
     dots.appendChild(b);
   });
-
   function go(n) {
     i = Math.max(0, Math.min(slides.length - 1, n));
     slides.forEach((s, k) => s.classList.toggle('active', k === i));
     [...dots.children].forEach((d, k) => d.classList.toggle('on', k === i));
     count.textContent = (i + 1) + ' / ' + slides.length;
   }
-
   document.getElementById('prev').addEventListener('click', () => go(i - 1));
   document.getElementById('next').addEventListener('click', () => go(i + 1));
   document.addEventListener('keydown', (e) => {
