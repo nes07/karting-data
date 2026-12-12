@@ -476,6 +476,45 @@
   .shot-grid .pic { height: 190px; }
   .shot-grid img { object-position: center 18%; }
   .shot-grid img.face { object-fit: contain; object-position: center; background: #101218; }
+  .champ {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 28px;
+    align-items: center;
+  }
+  .champ img {
+    width: 100%;
+    height: 340px;
+    object-fit: cover;
+    object-position: center 20%;
+    border: 1px solid var(--line);
+    background: #15171d;
+  }
+  .champ.team img { height: 300px; object-fit: contain; object-position: center; }
+  .champ .who {
+    font-family: var(--head);
+    font-size: clamp(36px, 4.5vw, 56px);
+    line-height: 1;
+  }
+  .champ .meta { margin-top: 12px; font-size: 20px; color: var(--muted); }
+  .champ .pts { margin-top: 8px; font-size: 22px; color: var(--gold); }
+  .podium3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .podium3 figure { display: grid; gap: 8px; }
+  .podium3 img {
+    width: 100%;
+    height: 210px;
+    object-fit: cover;
+    object-position: center 18%;
+    border: 1px solid var(--line);
+    background: #15171d;
+  }
+  .podium3 .name { font-size: 18px; font-weight: 700; }
+  .podium3 .sub { font-size: 15px; }
+  .podium3.teams img { object-fit: contain; height: 140px; }
   .shot-grid img.action { object-position: center 78%; }
   .shot-grid .pic.tall { height: 240px; }
   .shot-grid.two { grid-template-columns: 1fr 1fr; }
@@ -532,7 +571,7 @@
         <div>
           <p class="kicker">TEMPORADA 2026</p>
           <h1 style="font-size:clamp(40px,5vw,68px)">El año,<br>antes de<br>la final.</h1>
-          <p class="lead" style="margin-top:16px">Nueve fechas. F1 y F2. Todavía no hay campeones.</p>
+          <p class="lead" style="margin-top:16px">Diez fechas. F1 y F2. Así se cerró el año.</p>
         </div>
       </div>
     </div>
@@ -584,8 +623,8 @@
         <h2>Quién ganó cada mes</h2>
       </div>
       <div class="rows">
-        <div class="row"><b>MAR–NOV</b><span>Javier V en marzo. Nico E en abril, junio, agosto y septiembre. Adolfo en mayo, julio y noviembre. Tuli, como reserve, en octubre.</span></div>
-        <div class="row"><b>VICTORIAS</b><span><strong>Nico E 4</strong> · Adolfo 3 · Javier V 1 · Tuli 1</span></div>
+        <div class="row"><b>MAR–DIC</b><span>Javier V en marzo y diciembre. Nico E en abril, junio, agosto y septiembre. Adolfo en mayo, julio y noviembre. Tuli, como reserve, en octubre.</span></div>
+        <div class="row"><b>VICTORIAS</b><span><strong>Nico E 4</strong> · Adolfo 3 · Javier V 2 · Tuli 1</span></div>
       </div>
       <div class="shot-grid">
         <figure><div class="pic"><img src="assets/recap/04-podio-12-abril.jpg" alt="Podio del 12 de abril"></div><p class="caption">12 de abril</p></figure>
@@ -603,8 +642,8 @@
         <h2>Quién ganó cada mes</h2>
       </div>
       <div class="rows">
-        <div class="row"><b>MAR–NOV</b><span>Juan Campos en marzo, julio, agosto y septiembre. Giorgio en abril, mayo, junio y octubre. Clemente en noviembre.</span></div>
-        <div class="row"><b>VICTORIAS</b><span><strong>Juan Campos 4</strong> · Giorgio 4 · Clemente 1</span></div>
+        <div class="row"><b>MAR–DIC</b><span>Juan Campos en marzo, julio, agosto y septiembre. Giorgio en abril, mayo, junio y octubre. Clemente en noviembre. Ignacio R en diciembre.</span></div>
+        <div class="row"><b>VICTORIAS</b><span><strong>Juan Campos 4</strong> · Giorgio 4 · Clemente 1 · Ignacio R 1</span></div>
       </div>
       <div class="shot-grid">
         <figure><div class="pic"><img src="assets/recap/07-podio-f2-12-abril.jpg" alt="Podio F2 del 12 de abril"></div><p class="caption">F2, 12 de abril</p></figure>
@@ -620,7 +659,7 @@
       <div class="head">
         <p class="kicker">F1 · CÓMO LLEGARON</p>
         <h2>El top 5, fecha a fecha</h2>
-        <p class="sub">Puntos acumulados, con el descarte del peor resultado. Termina en la tabla de ahora.</p>
+        <p class="sub">Puntos acumulados, con el descarte del peor resultado. Termina en diciembre.</p>
       </div>
       <div class="race" data-race="f1d"></div>
     </div>
@@ -667,27 +706,27 @@
     <div class="stage">
       <div class="head">
         <p class="kicker">ASÍ LLEGAN</p>
-        <h2>Antes de la final</h2>
+        <h2>Tabla final de pilotos</h2>
       </div>
       <div class="two">
         <div>
           <h3>F1</h3>
           <div class="rows">
-            <div class="row" style="grid-template-columns:1fr auto"><span>1 · Adolfo</span><strong>129</strong></div>
-            <div class="row" style="grid-template-columns:1fr auto"><span>2 · Nico E</span><strong>125</strong></div>
-            <div class="row" style="grid-template-columns:1fr auto"><span>3 · Widow</span><strong>97</strong></div>
-            <div class="row" style="grid-template-columns:1fr auto"><span>4 · Pajarito</span><strong>96</strong></div>
-            <div class="row" style="grid-template-columns:1fr auto"><span>5 · Panchov</span><strong>91</strong></div>
+            <div class="row" style="grid-template-columns:1fr auto"><span>1 · Adolfo</span><strong>142</strong></div>
+            <div class="row" style="grid-template-columns:1fr auto"><span>2 · Nico E</span><strong>139</strong></div>
+            <div class="row" style="grid-template-columns:1fr auto"><span>3 · Widow</span><strong>108</strong></div>
+            <div class="row" style="grid-template-columns:1fr auto"><span>4 · Pajarito</span><strong>99</strong></div>
+            <div class="row" style="grid-template-columns:1fr auto"><span>5 · Panchov</span><strong>96</strong></div>
           </div>
         </div>
         <div>
           <h3>F2</h3>
           <div class="rows">
-            <div class="row" style="grid-template-columns:1fr auto"><span>1 · Juan Campos</span><strong>129</strong></div>
-            <div class="row" style="grid-template-columns:1fr auto"><span>2 · Giorgio</span><strong>127</strong></div>
-            <div class="row" style="grid-template-columns:1fr auto"><span>3 · Stephy</span><strong>100</strong></div>
-            <div class="row" style="grid-template-columns:1fr auto"><span>4 · Ignacio R</span><strong>90</strong></div>
-            <div class="row" style="grid-template-columns:1fr auto"><span>5 · Gianfranco</span><strong>86</strong></div>
+            <div class="row" style="grid-template-columns:1fr auto"><span>1 · Juan Campos</span><strong>145</strong></div>
+            <div class="row" style="grid-template-columns:1fr auto"><span>2 · Giorgio</span><strong>141</strong></div>
+            <div class="row" style="grid-template-columns:1fr auto"><span>3 · Stephy</span><strong>110</strong></div>
+            <div class="row" style="grid-template-columns:1fr auto"><span>4 · Ignacio R</span><strong>107</strong></div>
+            <div class="row" style="grid-template-columns:1fr auto"><span>5 · Gianfranco</span><strong>99</strong></div>
           </div>
         </div>
       </div>
@@ -698,24 +737,24 @@
     <div class="bg"></div>
     <div class="stage">
       <div class="head">
-        <p class="kicker">EQUIPOS, AHORA</p>
-        <h2>Antes de la final</h2>
+        <p class="kicker">EQUIPOS</p>
+        <h2>Tabla final de constructores</h2>
       </div>
       <div class="two">
         <div>
           <h3>F1</h3>
           <div class="rows">
-            <div class="row" style="grid-template-columns:1fr auto"><span>1 · Mercedes</span><strong>192.5</strong></div>
-            <div class="row" style="grid-template-columns:1fr auto"><span>2 · Aston Martin</span><strong>179</strong></div>
-            <div class="row" style="grid-template-columns:1fr auto"><span>3 · McLaren</span><strong>164</strong></div>
+            <div class="row" style="grid-template-columns:1fr auto"><span>1 · Mercedes</span><strong>211.5</strong></div>
+            <div class="row" style="grid-template-columns:1fr auto"><span>2 · Aston Martin</span><strong>196</strong></div>
+            <div class="row" style="grid-template-columns:1fr auto"><span>3 · McLaren</span><strong>193</strong></div>
           </div>
         </div>
         <div>
           <h3>F2</h3>
           <div class="rows">
-            <div class="row" style="grid-template-columns:1fr auto"><span>1 · Jaguar</span><strong>235</strong></div>
-            <div class="row" style="grid-template-columns:1fr auto"><span>2 · Brabham</span><strong>178</strong></div>
-            <div class="row" style="grid-template-columns:1fr auto"><span>3 · Lotus</span><strong>171</strong></div>
+            <div class="row" style="grid-template-columns:1fr auto"><span>1 · Jaguar</span><strong>261</strong></div>
+            <div class="row" style="grid-template-columns:1fr auto"><span>2 · Brabham</span><strong>200</strong></div>
+            <div class="row" style="grid-template-columns:1fr auto"><span>3 · Lotus</span><strong>197</strong></div>
           </div>
         </div>
       </div>
@@ -784,9 +823,137 @@
   <section class="slide">
     <div class="bg blur" style="background-image:url('assets/recap/22-parrilla.jpg')"></div>
     <div class="stage">
-      <p class="kicker">HOY</p>
-      <h1 style="font-size:clamp(40px,5vw,64px);max-width:14ch">La final<br>todavía<br>no se corre.</h1>
-      <p class="lead" style="margin-top:16px">F1 y F2 siguen abiertos. Después, 2027.</p>
+        <p class="kicker">CAMPEONES 2026</p>
+      <h1 style="font-size:clamp(40px,5vw,64px);max-width:16ch">Pilotos<br>y constructores.</h1>
+      <p class="lead" style="margin-top:16px">Así cerró la temporada.</p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="bg"></div>
+    <div class="stage">
+      <div class="head">
+        <p class="kicker">CAMPEÓN F1</p>
+        <h2>Pilotos</h2>
+      </div>
+      <div class="champ">
+        <img src="assets/champions/f1-driver.jpg" alt="Adolfo, campeón F1">
+        <div>
+          <div class="who">Adolfo</div>
+          <div class="meta">Mercedes</div>
+          <div class="pts">142 puntos</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="bg"></div>
+    <div class="stage">
+      <div class="head">
+        <p class="kicker">CAMPEÓN F2</p>
+        <h2>Pilotos</h2>
+      </div>
+      <div class="champ">
+        <img src="assets/champions/f2-driver.jpg" alt="Juan Campos, campeón F2">
+        <div>
+          <div class="who">Juan Campos</div>
+          <div class="meta">Jaguar</div>
+          <div class="pts">145 puntos</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="bg"></div>
+    <div class="stage">
+      <div class="head">
+        <p class="kicker">CAMPEÓN F1</p>
+        <h2>Constructores</h2>
+      </div>
+      <div class="champ team">
+        <img src="assets/champions/f1-team.jpg" alt="Mercedes, campeón de constructores F1">
+        <div>
+          <div class="who">Mercedes</div>
+          <div class="meta">Adolfo + Nanuk</div>
+          <div class="pts">211.5 puntos</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="bg"></div>
+    <div class="stage">
+      <div class="head">
+        <p class="kicker">CAMPEÓN F2</p>
+        <h2>Constructores</h2>
+      </div>
+      <div class="champ team">
+        <img src="assets/champions/f2-team.jpg" alt="Jaguar, campeón de constructores F2">
+        <div>
+          <div class="who">Jaguar</div>
+          <div class="meta">Juan Campos + Stephy</div>
+          <div class="pts">261 puntos</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="bg"></div>
+    <div class="stage">
+      <div class="head">
+        <p class="kicker">PODIO FINAL</p>
+        <h2>Pilotos</h2>
+      </div>
+      <div class="two">
+        <div>
+          <h3 style="margin-bottom:10px">F1</h3>
+          <div class="podium3">
+            <figure><img src="assets/champions/f1-driver.jpg" alt="Adolfo"><div class="name">1 · Adolfo</div><div class="sub">142</div></figure>
+            <figure><img src="assets/champions/f1-driver-2nd-nico-e.jpg" alt="Nico E"><div class="name">2 · Nico E</div><div class="sub">139</div></figure>
+            <figure><img src="assets/champions/f1-driver-3rd-widow.jpg" alt="Widow"><div class="name">3 · Widow</div><div class="sub">108</div></figure>
+          </div>
+        </div>
+        <div>
+          <h3 style="margin-bottom:10px">F2</h3>
+          <div class="podium3">
+            <figure><img src="assets/champions/f2-driver.jpg" alt="Juan Campos"><div class="name">1 · Juan Campos</div><div class="sub">145</div></figure>
+            <figure><img src="assets/champions/f2-driver-2nd-giorgio.jpg" alt="Giorgio"><div class="name">2 · Giorgio</div><div class="sub">141</div></figure>
+            <figure><img src="assets/champions/f2-driver-3rd-stephy.jpg" alt="Stephy"><div class="name">3 · Stephy</div><div class="sub">110</div></figure>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="bg"></div>
+    <div class="stage">
+      <div class="head">
+        <p class="kicker">PODIO FINAL</p>
+        <h2>Constructores</h2>
+      </div>
+      <div class="two">
+        <div>
+          <h3 style="margin-bottom:10px">F1</h3>
+          <div class="podium3 teams">
+            <figure><img src="assets/champions/f1-team.jpg" alt="Mercedes"><div class="name">1 · Mercedes</div><div class="sub">211.5</div></figure>
+            <figure><img src="assets/champions/f1-team-2nd-aston-martin.jpg" alt="Aston Martin"><div class="name">2 · Aston Martin</div><div class="sub">196</div></figure>
+            <figure><img src="assets/champions/f1-team-3rd-mclaren.jpg" alt="McLaren"><div class="name">3 · McLaren</div><div class="sub">193</div></figure>
+          </div>
+        </div>
+        <div>
+          <h3 style="margin-bottom:10px">F2</h3>
+          <div class="podium3 teams">
+            <figure><img src="assets/champions/f2-team.jpg" alt="Jaguar"><div class="name">1 · Jaguar</div><div class="sub">261</div></figure>
+            <figure><img src="assets/champions/f2-team-2nd-brabham.jpg" alt="Brabham"><div class="name">2 · Brabham</div><div class="sub">200</div></figure>
+            <figure><img src="assets/champions/f2-team-3rd-lotus.jpg" alt="Lotus"><div class="name">3 · Lotus</div><div class="sub">197</div></figure>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -1180,7 +1347,7 @@
     b.addEventListener('click', () => go(n));
     dots.appendChild(b);
   });
-  const RACE = {"f1d": [{"month": "Mar", "rows": [["JAVIER V", 18.0], ["PAJARITO", 16.0], ["PANCHOV", 15.0], ["WIDOW", 14.0], ["ADOLFO", 13.0]]}, {"month": "Abr", "rows": [["JAVIER V", 18.0], ["NICO E", 18.0], ["ADOLFO", 16.0], ["PAJARITO", 16.0], ["PANCHOV", 15.0]]}, {"month": "May", "rows": [["ADOLFO", 34.0], ["NICO E", 34.0], ["CRIS", 29.0], ["PAJARITO", 29.0], ["PANCHOV", 29.0]]}, {"month": "Jun", "rows": [["NICO E", 51.0], ["ADOLFO", 50.0], ["WIDOW", 44.0], ["PAJARITO", 43.0], ["PANCHOV", 41.0]]}, {"month": "Jul", "rows": [["ADOLFO", 67.0], ["NICO E", 67.0], ["WIDOW", 58.0], ["CRIS", 53.0], ["PAJARITO", 52.0]]}, {"month": "Ago", "rows": [["NICO E", 84.0], ["ADOLFO", 83.0], ["WIDOW", 71.0], ["PAJARITO", 67.0], ["CRIS", 64.0]]}, {"month": "Sep", "rows": [["NICO E", 101.0], ["ADOLFO", 98.0], ["WIDOW", 83.0], ["PAJARITO", 79.0], ["CRIS", 72.0]]}, {"month": "Oct", "rows": [["NICO E", 117.0], ["ADOLFO", 112.0], ["WIDOW", 91.0], ["PAJARITO", 88.0], ["PANCHOV", 78.0]]}, {"month": "Nov", "rows": [["ADOLFO", 129.0], ["NICO E", 125.0], ["WIDOW", 97.0], ["PAJARITO", 96.0], ["PANCHOV", 91.0]]}], "f2d": [{"month": "Mar", "rows": [["GIORGIO", 17.0], ["JUAN CAMPOS", 17.0], ["MATIAS", 15.0], ["ALFRE", 14.0], ["TOMÁS V", 13.0]]}, {"month": "Abr", "rows": [["GIORGIO", 17.0], ["JUAN CAMPOS", 17.0], ["JOSE MANUEL", 15.0], ["MATIAS", 15.0], ["ALFRE", 14.0]]}, {"month": "May", "rows": [["GIORGIO", 34.0], ["JUAN CAMPOS", 33.0], ["MATIAS", 29.0], ["STEPHY", 26.0], ["SEBA R", 24.0]]}, {"month": "Jun", "rows": [["GIORGIO", 51.0], ["JUAN CAMPOS", 49.0], ["STEPHY", 39.0], ["IGNACIO R", 35.0], ["GIANFRANCO", 33.0]]}, {"month": "Jul", "rows": [["GIORGIO", 68.0], ["JUAN CAMPOS", 66.0], ["STEPHY", 54.0], ["GIANFRANCO", 49.0], ["IGNACIO R", 49.0]]}, {"month": "Ago", "rows": [["JUAN CAMPOS", 83.0], ["GIORGIO", 80.0], ["STEPHY", 66.0], ["IGNACIO R", 64.0], ["GIANFRANCO", 57.0]]}, {"month": "Sep", "rows": [["JUAN CAMPOS", 100.0], ["GIORGIO", 94.0], ["STEPHY", 81.0], ["IGNACIO R", 76.0], ["GIANFRANCO", 70.0]]}, {"month": "Oct", "rows": [["JUAN CAMPOS", 114.0], ["GIORGIO", 111.0], ["STEPHY", 91.0], ["IGNACIO R", 87.0], ["GIANFRANCO", 86.0]]}, {"month": "Nov", "rows": [["JUAN CAMPOS", 129.0], ["GIORGIO", 127.0], ["STEPHY", 100.0], ["IGNACIO R", 90.0], ["GIANFRANCO", 86.0]]}], "f1t": [{"month": "Mar", "rows": [["McLaren", 30.0], ["Cadillac", 22.0], ["Ferrari", 21.0], ["Williams", 18.0], ["Audi", 17.0]]}, {"month": "Abr", "rows": [["Ferrari", 45.0], ["McLaren", 42.0], ["Aston Martin", 37.0], ["Cadillac", 37.0], ["Audi", 36.0]]}, {"month": "May", "rows": [["Ferrari", 62.0], ["Audi", 59.0], ["Mercedes", 59.0], ["Aston Martin", 57.0], ["Cadillac", 54.0]]}, {"month": "Jun", "rows": [["Mercedes", 88.0], ["Aston Martin", 76.0], ["Ferrari", 76.0], ["Audi", 75.5], ["McLaren", 72.0]]}, {"month": "Jul", "rows": [["Mercedes", 113.0], ["Audi", 104.5], ["Aston Martin", 96.0], ["McLaren", 94.0], ["Ferrari", 92.0]]}, {"month": "Ago", "rows": [["Mercedes", 132.0], ["Aston Martin", 121.0], ["Audi", 118.5], ["McLaren", 112.0], ["Ferrari", 109.0]]}, {"month": "Sep", "rows": [["Mercedes", 154.0], ["Aston Martin", 144.0], ["Audi", 134.0], ["McLaren", 123.0], ["Williams", 120.0]]}, {"month": "Oct", "rows": [["Mercedes", 172.5], ["Aston Martin", 172.0], ["Audi", 140.0], ["McLaren", 138.0], ["Williams", 128.0]]}, {"month": "Nov", "rows": [["Mercedes", 192.5], ["Aston Martin", 179.0], ["McLaren", 164.0], ["Audi", 157.0], ["Williams", 143.0]]}], "f2t": [{"month": "Mar", "rows": [["Brabham", 30.0], ["BMW", 27.0], ["Jaguar", 27.0], ["Ferrari Classic", 25.0], ["Lotus", 16.0]]}, {"month": "Abr", "rows": [["Brabham", 57.0], ["Jaguar", 57.0], ["Ferrari Classic", 46.0], ["BMW", 45.0], ["Lotus", 30.0]]}, {"month": "May", "rows": [["Jaguar", 85.0], ["Brabham", 76.5], ["Ferrari Classic", 61.0], ["Lotus", 59.0], ["BMW", 51.5]]}, {"month": "Jun", "rows": [["Jaguar", 112.0], ["Brabham", 94.0], ["Lotus", 80.0], ["Ferrari Classic", 74.0], ["Renault", 64.0]]}, {"month": "Jul", "rows": [["Jaguar", 144.0], ["Brabham", 112.0], ["Lotus", 105.0], ["Ferrari Classic", 103.0], ["BMW", 75.5]]}, {"month": "Ago", "rows": [["Jaguar", 173.0], ["Lotus", 120.0], ["Brabham", 118.0], ["Ferrari Classic", 110.0], ["BMW", 85.5]]}, {"month": "Sep", "rows": [["Jaguar", 205.0], ["Lotus", 142.0], ["Brabham", 132.0], ["Ferrari Classic", 132.0], ["BMW", 96.5]]}, {"month": "Oct", "rows": [["Jaguar", 211.0], ["Lotus", 160.0], ["Brabham", 155.0], ["Ferrari Classic", 153.0], ["BMW", 102.5]]}, {"month": "Nov", "rows": [["Jaguar", 235.0], ["Brabham", 178.0], ["Lotus", 171.0], ["Ferrari Classic", 168.5], ["Benetton", 118.5]]}]};
+  const RACE = {"f1d": [{"month": "Mar", "rows": [["JAVIER V", 18.0], ["PAJARITO", 16.0], ["PANCHOV", 15.0], ["WIDOW", 14.0], ["ADOLFO", 13.0]]}, {"month": "Abr", "rows": [["JAVIER V", 18.0], ["NICO E", 18.0], ["ADOLFO", 16.0], ["PAJARITO", 16.0], ["PANCHOV", 15.0]]}, {"month": "May", "rows": [["ADOLFO", 34.0], ["NICO E", 34.0], ["CRIS", 29.0], ["PAJARITO", 29.0], ["PANCHOV", 29.0]]}, {"month": "Jun", "rows": [["NICO E", 51.0], ["ADOLFO", 50.0], ["WIDOW", 44.0], ["PAJARITO", 43.0], ["PANCHOV", 41.0]]}, {"month": "Jul", "rows": [["ADOLFO", 67.0], ["NICO E", 67.0], ["WIDOW", 58.0], ["CRIS", 53.0], ["PAJARITO", 52.0]]}, {"month": "Ago", "rows": [["NICO E", 84.0], ["ADOLFO", 83.0], ["WIDOW", 71.0], ["PAJARITO", 67.0], ["CRIS", 64.0]]}, {"month": "Sep", "rows": [["NICO E", 101.0], ["ADOLFO", 98.0], ["WIDOW", 83.0], ["PAJARITO", 79.0], ["CRIS", 72.0]]}, {"month": "Oct", "rows": [["NICO E", 117.0], ["ADOLFO", 112.0], ["WIDOW", 91.0], ["PAJARITO", 88.0], ["PANCHOV", 78.0]]}, {"month": "Nov", "rows": [["ADOLFO", 129.0], ["NICO E", 125.0], ["WIDOW", 97.0], ["PAJARITO", 96.0], ["PANCHOV", 91.0]]}, {"month": "Dic", "rows": [["ADOLFO", 142], ["NICO E", 139], ["WIDOW", 108], ["PAJARITO", 99], ["PANCHOV", 96]]}], "f2d": [{"month": "Mar", "rows": [["GIORGIO", 17.0], ["JUAN CAMPOS", 17.0], ["MATIAS", 15.0], ["ALFRE", 14.0], ["TOMÁS V", 13.0]]}, {"month": "Abr", "rows": [["GIORGIO", 17.0], ["JUAN CAMPOS", 17.0], ["JOSE MANUEL", 15.0], ["MATIAS", 15.0], ["ALFRE", 14.0]]}, {"month": "May", "rows": [["GIORGIO", 34.0], ["JUAN CAMPOS", 33.0], ["MATIAS", 29.0], ["STEPHY", 26.0], ["SEBA R", 24.0]]}, {"month": "Jun", "rows": [["GIORGIO", 51.0], ["JUAN CAMPOS", 49.0], ["STEPHY", 39.0], ["IGNACIO R", 35.0], ["GIANFRANCO", 33.0]]}, {"month": "Jul", "rows": [["GIORGIO", 68.0], ["JUAN CAMPOS", 66.0], ["STEPHY", 54.0], ["GIANFRANCO", 49.0], ["IGNACIO R", 49.0]]}, {"month": "Ago", "rows": [["JUAN CAMPOS", 83.0], ["GIORGIO", 80.0], ["STEPHY", 66.0], ["IGNACIO R", 64.0], ["GIANFRANCO", 57.0]]}, {"month": "Sep", "rows": [["JUAN CAMPOS", 100.0], ["GIORGIO", 94.0], ["STEPHY", 81.0], ["IGNACIO R", 76.0], ["GIANFRANCO", 70.0]]}, {"month": "Oct", "rows": [["JUAN CAMPOS", 114.0], ["GIORGIO", 111.0], ["STEPHY", 91.0], ["IGNACIO R", 87.0], ["GIANFRANCO", 86.0]]}, {"month": "Nov", "rows": [["JUAN CAMPOS", 129.0], ["GIORGIO", 127.0], ["STEPHY", 100.0], ["IGNACIO R", 90.0], ["GIANFRANCO", 86.0]]}, {"month": "Dic", "rows": [["JUAN CAMPOS", 145], ["GIORGIO", 141], ["STEPHY", 110], ["IGNACIO R", 107], ["GIANFRANCO", 99]]}], "f1t": [{"month": "Mar", "rows": [["McLaren", 30.0], ["Cadillac", 22.0], ["Ferrari", 21.0], ["Williams", 18.0], ["Audi", 17.0]]}, {"month": "Abr", "rows": [["Ferrari", 45.0], ["McLaren", 42.0], ["Aston Martin", 37.0], ["Cadillac", 37.0], ["Audi", 36.0]]}, {"month": "May", "rows": [["Ferrari", 62.0], ["Audi", 59.0], ["Mercedes", 59.0], ["Aston Martin", 57.0], ["Cadillac", 54.0]]}, {"month": "Jun", "rows": [["Mercedes", 88.0], ["Aston Martin", 76.0], ["Ferrari", 76.0], ["Audi", 75.5], ["McLaren", 72.0]]}, {"month": "Jul", "rows": [["Mercedes", 113.0], ["Audi", 104.5], ["Aston Martin", 96.0], ["McLaren", 94.0], ["Ferrari", 92.0]]}, {"month": "Ago", "rows": [["Mercedes", 132.0], ["Aston Martin", 121.0], ["Audi", 118.5], ["McLaren", 112.0], ["Ferrari", 109.0]]}, {"month": "Sep", "rows": [["Mercedes", 154.0], ["Aston Martin", 144.0], ["Audi", 134.0], ["McLaren", 123.0], ["Williams", 120.0]]}, {"month": "Oct", "rows": [["Mercedes", 172.5], ["Aston Martin", 172.0], ["Audi", 140.0], ["McLaren", 138.0], ["Williams", 128.0]]}, {"month": "Nov", "rows": [["Mercedes", 192.5], ["Aston Martin", 179.0], ["McLaren", 164.0], ["Audi", 157.0], ["Williams", 143.0]]}, {"month": "Dic", "rows": [["Mercedes", 211.5], ["Aston Martin", 196], ["McLaren", 193], ["Audi", 168], ["Williams", 157.5]]}], "f2t": [{"month": "Mar", "rows": [["Brabham", 30.0], ["BMW", 27.0], ["Jaguar", 27.0], ["Ferrari Classic", 25.0], ["Lotus", 16.0]]}, {"month": "Abr", "rows": [["Brabham", 57.0], ["Jaguar", 57.0], ["Ferrari Classic", 46.0], ["BMW", 45.0], ["Lotus", 30.0]]}, {"month": "May", "rows": [["Jaguar", 85.0], ["Brabham", 76.5], ["Ferrari Classic", 61.0], ["Lotus", 59.0], ["BMW", 51.5]]}, {"month": "Jun", "rows": [["Jaguar", 112.0], ["Brabham", 94.0], ["Lotus", 80.0], ["Ferrari Classic", 74.0], ["Renault", 64.0]]}, {"month": "Jul", "rows": [["Jaguar", 144.0], ["Brabham", 112.0], ["Lotus", 105.0], ["Ferrari Classic", 103.0], ["BMW", 75.5]]}, {"month": "Ago", "rows": [["Jaguar", 173.0], ["Lotus", 120.0], ["Brabham", 118.0], ["Ferrari Classic", 110.0], ["BMW", 85.5]]}, {"month": "Sep", "rows": [["Jaguar", 205.0], ["Lotus", 142.0], ["Brabham", 132.0], ["Ferrari Classic", 132.0], ["BMW", 96.5]]}, {"month": "Oct", "rows": [["Jaguar", 211.0], ["Lotus", 160.0], ["Brabham", 155.0], ["Ferrari Classic", 153.0], ["BMW", 102.5]]}, {"month": "Nov", "rows": [["Jaguar", 235.0], ["Brabham", 178.0], ["Lotus", 171.0], ["Ferrari Classic", 168.5], ["Benetton", 118.5]]}, {"month": "Dic", "rows": [["Jaguar", 261], ["Brabham", 200], ["Lotus", 197], ["Ferrari Classic", 183.5], ["BMW", 126.5]]}]};
   let raceTimer = null;
   function paintRace(box, frame) {
     const rows = frame.rows;
