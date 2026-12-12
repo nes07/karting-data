@@ -475,6 +475,9 @@
   }
   .shot-grid .pic { height: 190px; }
   .shot-grid img { object-position: center 18%; }
+  .shot-grid img.face { object-fit: contain; object-position: center; background: #101218; }
+  .shot-grid img.action { object-position: center 78%; }
+  .shot-grid .pic.tall { height: 240px; }
   .shot-grid.two { grid-template-columns: 1fr 1fr; }
   .shot-grid.two .pic { height: 300px; }
   .strip {
@@ -587,7 +590,7 @@
       <div class="shot-grid">
         <figure><div class="pic"><img src="assets/recap/04-podio-12-abril.jpg" alt="Podio del 12 de abril"></div><p class="caption">12 de abril</p></figure>
         <figure><div class="pic"><img src="assets/recap/06-podio-f1-agosto.jpg" alt="Podio F1 de agosto"></div><p class="caption">F1, 17 de agosto</p></figure>
-        <figure><div class="pic"><img src="assets/recap/11-podio-f1-1-nov.jpg" alt="Podio F1 del 1 de noviembre"></div><p class="caption">F1, 1 de noviembre</p></figure>
+        <figure><div class="pic tall"><img class="face" src="assets/recap/11-podio-f1-1-nov.jpg" alt="Podio F1 del 1 de noviembre"></div><p class="caption">F1, 1 de noviembre</p></figure>
       </div>
     </div>
   </section>
@@ -746,8 +749,8 @@
         <figure><div class="pic"><img src="assets/recap/04-podio-12-abril.jpg" alt="Podio 12 de abril"></div><p class="caption">12 de abril</p></figure>
         <figure><div class="pic"><img src="assets/recap/06-podio-f1-agosto.jpg" alt="Podio F1 agosto"></div><p class="caption">17 de agosto</p></figure>
         <figure><div class="pic"><img src="assets/recap/19-podio-sin-fecha.jpg" alt="Podio"></div><p class="caption">Podio</p></figure>
-        <figure><div class="pic"><img src="assets/recap/11-podio-f1-1-nov.jpg" alt="Podio F1 1 de noviembre"></div><p class="caption">1 de noviembre</p></figure>
-        <figure><div class="pic"><img src="assets/recap/09-podio-f1-15-nov.jpg" alt="Podio F1 15 de noviembre"></div><p class="caption">15 de noviembre</p></figure>
+        <figure><div class="pic tall"><img class="face" src="assets/recap/11-podio-f1-1-nov.jpg" alt="Podio F1 1 de noviembre"></div><p class="caption">1 de noviembre</p></figure>
+        <figure><div class="pic tall"><img src="assets/recap/09-podio-f1-15-nov-crop.jpg" alt="Podio F1 15 de noviembre"></div><p class="caption">15 de noviembre</p></figure>
         <figure><div class="pic"><img src="assets/recap/13-podio-f1-15-nov-b.jpg" alt="Podio F1 15 de noviembre"></div><p class="caption">15 de noviembre</p></figure>
       </div>
     </div>
@@ -771,9 +774,9 @@
         </figure>
       </div>
       <div class="shot-grid" style="margin-top:12px">
-        <figure><div class="pic"><img src="assets/recap/20-noche-15-16.jpg" alt="Karts de noche"></div></figure>
-        <figure><div class="pic"><img src="assets/recap/21-noche-rojo.jpg" alt="Kart de noche"></div></figure>
-        <figure><div class="pic"><img src="assets/recap/16-noche-solo.jpg" alt="Kart solo"></div></figure>
+        <figure><div class="pic tall"><img class="action" src="assets/recap/20-noche-15-16.jpg" alt="Karts de noche"></div></figure>
+        <figure><div class="pic tall"><img class="action" src="assets/recap/21-noche-rojo.jpg" alt="Kart de noche"></div></figure>
+        <figure><div class="pic tall"><img src="assets/recap/16-noche-solo.jpg" alt="Kart solo"></div></figure>
       </div>
     </div>
   </section>
