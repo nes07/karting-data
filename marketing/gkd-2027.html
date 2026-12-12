@@ -447,6 +447,65 @@
     cursor: pointer;
   }
 
+
+  .photo-hero {
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    gap: 28px;
+    align-items: center;
+  }
+  .photo-hero img, .shot-grid img, .strip img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+  }
+  .photo-hero .pic, .shot-grid .pic, .strip figure {
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: #15171d;
+  }
+  .photo-hero .pic { height: 420px; }
+  .caption { margin-top: 8px; font-size: 14px; color: var(--muted); }
+  .shot-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .shot-grid .pic { height: 190px; }
+  .shot-grid img { object-position: center 18%; }
+  .shot-grid.two { grid-template-columns: 1fr 1fr; }
+  .shot-grid.two .pic { height: 300px; }
+  .strip {
+    display: grid;
+    grid-template-columns: 1.3fr 0.7fr;
+    gap: 12px;
+  }
+  .strip .pic { height: 200px; }
+  .race {
+    display: grid;
+    gap: 10px;
+    width: min(720px, 100%);
+  }
+  .race .meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .race .meta b { color: var(--gold); font-family: var(--head); letter-spacing: 0.12em; font-size: 13px; }
+  .lane { display: grid; grid-template-columns: 28px 150px 1fr 52px; gap: 10px; align-items: center; }
+  .lane .rk { font-family: var(--head); color: var(--gold); font-size: 16px; }
+  .lane .nm { font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lane .barwrap { height: 14px; background: rgba(255,255,255,0.06); }
+  .lane .bar { display: block; height: 100%; background: var(--gold); width: 0; transition: width 0.55s ease; }
+  .lane .pt { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); font-size: 15px; }
+  .wins { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 28px; }
+  .wins article b { display: block; font-family: var(--head); font-size: 28px; color: var(--gold); }
+  .wins article span { color: var(--muted); font-size: 16px; }
+
   @media (max-width: 900px) {
     .gallery, .cal, .tables, .named, .team, .pts-wrap, .two, .champs {
       grid-template-columns: 1fr 1fr;
@@ -460,6 +519,276 @@
 <div class="deck" id="deck">
 
   <section class="slide active">
+    <div class="bg blur" style="background-image:url('assets/recap/01-primera-foto.jpg')"></div>
+    <div class="stage">
+      <div class="photo-hero">
+        <div>
+          <div class="pic"><img src="assets/recap/01-primera-foto.jpg" alt="Primera foto GKD"></div>
+          <p class="caption">La primera foto. Speedpark.</p>
+        </div>
+        <div>
+          <p class="kicker">TEMPORADA 2026</p>
+          <h1 style="font-size:clamp(40px,5vw,68px)">El año,<br>antes de<br>la final.</h1>
+          <p class="lead" style="margin-top:16px">Nueve fechas. F1 y F2. Todavía no hay campeones.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="bg"></div>
+    <div class="stage">
+      <div class="head">
+        <p class="kicker">ENERO</p>
+        <h2>Pretemporada, con lluvia</h2>
+      </div>
+      <div class="shot-grid two">
+        <figure>
+          <div class="pic"><img src="assets/recap/02-lluvia-enero.jpg" alt="GKD bajo lluvia en enero"></div>
+          <p class="caption">Enero, piso mojado.</p>
+        </figure>
+        <figure>
+          <div class="pic"><img src="assets/recap/03-podio-primera.jpg" alt="Podio de la primera carrera"></div>
+          <p class="caption">Podio de la primera carrera.</p>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="bg"></div>
+    <div class="stage">
+      <div class="head">
+        <p class="kicker">EN PISTA</p>
+        <h2>El año también fue de noche</h2>
+      </div>
+      <div class="shot-grid">
+        <figure><div class="pic"><img src="assets/recap/16-noche-solo.jpg" alt="Kart de noche"></div></figure>
+        <figure><div class="pic"><img src="assets/recap/17-noche-fila.jpg" alt="Karts en fila"></div></figure>
+        <figure><div class="pic"><img src="assets/recap/18-grilla-noche.jpg" alt="Grilla de noche"></div></figure>
+        <figure><div class="pic"><img src="assets/recap/05-carrera-12-abril.jpg" alt="Carrera del 12 de abril"></div><p class="caption">12 de abril.</p></figure>
+        <figure><div class="pic"><img src="assets/recap/12-carrera-28-sep.jpg" alt="Carrera del 28 de septiembre"></div><p class="caption">28 de septiembre.</p></figure>
+        <figure><div class="pic"><img src="assets/recap/22-parrilla.jpg" alt="Parrilla de noche"></div></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="bg"></div>
+    <div class="stage">
+      <div class="head">
+        <p class="kicker">F1</p>
+        <h2>Quién ganó cada mes</h2>
+      </div>
+      <div class="rows">
+        <div class="row"><b>MAR–NOV</b><span>Javier V en marzo. Nico E en abril, junio, agosto y septiembre. Adolfo en mayo, julio y noviembre. Tuli, como reserve, en octubre.</span></div>
+        <div class="row"><b>VICTORIAS</b><span><strong>Nico E 4</strong> · Adolfo 3 · Javier V 1 · Tuli 1</span></div>
+      </div>
+      <div class="shot-grid">
+        <figure><div class="pic"><img src="assets/recap/04-podio-12-abril.jpg" alt="Podio del 12 de abril"></div><p class="caption">12 de abril</p></figure>
+        <figure><div class="pic"><img src="assets/recap/06-podio-f1-agosto.jpg" alt="Podio F1 de agosto"></div><p class="caption">F1, 17 de agosto</p></figure>
+        <figure><div class="pic"><img src="assets/recap/11-podio-f1-1-nov.jpg" alt="Podio F1 del 1 de noviembre"></div><p class="caption">F1, 1 de noviembre</p></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="bg"></div>
+    <div class="stage">
+      <div class="head">
+        <p class="kicker">F2</p>
+        <h2>Quién ganó cada mes</h2>
+      </div>
+      <div class="rows">
+        <div class="row"><b>MAR–NOV</b><span>Juan Campos en marzo, julio, agosto y septiembre. Giorgio en abril, mayo, junio y octubre. Clemente en noviembre.</span></div>
+        <div class="row"><b>VICTORIAS</b><span><strong>Juan Campos 4</strong> · Giorgio 4 · Clemente 1</span></div>
+      </div>
+      <div class="shot-grid">
+        <figure><div class="pic"><img src="assets/recap/07-podio-f2-12-abril.jpg" alt="Podio F2 del 12 de abril"></div><p class="caption">F2, 12 de abril</p></figure>
+        <figure><div class="pic"><img src="assets/recap/08-podio-f2-agosto.jpg" alt="Podio F2 de agosto"></div><p class="caption">F2, 12 de agosto</p></figure>
+        <figure><div class="pic"><img src="assets/recap/10-podio-f2-1-nov.jpg" alt="Podio F2 del 1 de noviembre"></div><p class="caption">F2, 1 de noviembre</p></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="bg"></div>
+    <div class="stage">
+      <div class="head">
+        <p class="kicker">F1 · CÓMO LLEGARON</p>
+        <h2>El top 5, fecha a fecha</h2>
+        <p class="sub">Puntos acumulados, con el descarte del peor resultado. Termina en la tabla de ahora.</p>
+      </div>
+      <div class="race" data-race="f1d"></div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="bg"></div>
+    <div class="stage">
+      <div class="head">
+        <p class="kicker">F2 · CÓMO LLEGARON</p>
+        <h2>El top 5, fecha a fecha</h2>
+        <p class="sub">Misma cuenta que F1. Juan Campos y Giorgio se cruzan en agosto.</p>
+      </div>
+      <div class="race" data-race="f2d"></div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="bg"></div>
+    <div class="stage">
+      <div class="head">
+        <p class="kicker">EQUIPOS F1</p>
+        <h2>Constructores, fecha a fecha</h2>
+        <p class="sub">En octubre Mercedes y Aston Martin quedan a medio punto.</p>
+      </div>
+      <div class="race" data-race="f1t"></div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="bg"></div>
+    <div class="stage">
+      <div class="head">
+        <p class="kicker">EQUIPOS F2</p>
+        <h2>Constructores, fecha a fecha</h2>
+        <p class="sub">Jaguar toma la punta en mayo y no la suelta.</p>
+      </div>
+      <div class="race" data-race="f2t"></div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="bg"></div>
+    <div class="stage">
+      <div class="head">
+        <p class="kicker">ASÍ LLEGAN</p>
+        <h2>Antes de la final</h2>
+      </div>
+      <div class="two">
+        <div>
+          <h3>F1</h3>
+          <div class="rows">
+            <div class="row" style="grid-template-columns:1fr auto"><span>1 · Adolfo</span><strong>129</strong></div>
+            <div class="row" style="grid-template-columns:1fr auto"><span>2 · Nico E</span><strong>125</strong></div>
+            <div class="row" style="grid-template-columns:1fr auto"><span>3 · Widow</span><strong>97</strong></div>
+            <div class="row" style="grid-template-columns:1fr auto"><span>4 · Pajarito</span><strong>96</strong></div>
+            <div class="row" style="grid-template-columns:1fr auto"><span>5 · Panchov</span><strong>91</strong></div>
+          </div>
+        </div>
+        <div>
+          <h3>F2</h3>
+          <div class="rows">
+            <div class="row" style="grid-template-columns:1fr auto"><span>1 · Juan Campos</span><strong>129</strong></div>
+            <div class="row" style="grid-template-columns:1fr auto"><span>2 · Giorgio</span><strong>127</strong></div>
+            <div class="row" style="grid-template-columns:1fr auto"><span>3 · Stephy</span><strong>100</strong></div>
+            <div class="row" style="grid-template-columns:1fr auto"><span>4 · Ignacio R</span><strong>90</strong></div>
+            <div class="row" style="grid-template-columns:1fr auto"><span>5 · Gianfranco</span><strong>86</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="bg"></div>
+    <div class="stage">
+      <div class="head">
+        <p class="kicker">EQUIPOS, AHORA</p>
+        <h2>Antes de la final</h2>
+      </div>
+      <div class="two">
+        <div>
+          <h3>F1</h3>
+          <div class="rows">
+            <div class="row" style="grid-template-columns:1fr auto"><span>1 · Mercedes</span><strong>192.5</strong></div>
+            <div class="row" style="grid-template-columns:1fr auto"><span>2 · Aston Martin</span><strong>179</strong></div>
+            <div class="row" style="grid-template-columns:1fr auto"><span>3 · McLaren</span><strong>164</strong></div>
+          </div>
+        </div>
+        <div>
+          <h3>F2</h3>
+          <div class="rows">
+            <div class="row" style="grid-template-columns:1fr auto"><span>1 · Jaguar</span><strong>235</strong></div>
+            <div class="row" style="grid-template-columns:1fr auto"><span>2 · Brabham</span><strong>178</strong></div>
+            <div class="row" style="grid-template-columns:1fr auto"><span>3 · Lotus</span><strong>171</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="bg"></div>
+    <div class="stage">
+      <div class="head">
+        <p class="kicker">VUELTA RÁPIDA</p>
+        <h2>Desde el 10 de mayo</h2>
+      </div>
+      <div class="rows">
+        <div class="row"><b>1</b><span>Nico E · 37.622</span></div>
+        <div class="row"><b>2</b><span>Tuli · 37.636</span></div>
+        <div class="row"><b>3</b><span>Adolfo · 37.659</span></div>
+        <div class="row"><b>7</b><span>Gianfranco · 37.947 · el mejor tiempo de F2 en esa lista</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="bg"></div>
+    <div class="stage">
+      <div class="head">
+        <p class="kicker">PODIOS</p>
+        <h2>F1, de abril a noviembre</h2>
+      </div>
+      <div class="shot-grid">
+        <figure><div class="pic"><img src="assets/recap/04-podio-12-abril.jpg" alt="Podio 12 de abril"></div><p class="caption">12 de abril</p></figure>
+        <figure><div class="pic"><img src="assets/recap/06-podio-f1-agosto.jpg" alt="Podio F1 agosto"></div><p class="caption">17 de agosto</p></figure>
+        <figure><div class="pic"><img src="assets/recap/19-podio-sin-fecha.jpg" alt="Podio"></div><p class="caption">Podio</p></figure>
+        <figure><div class="pic"><img src="assets/recap/11-podio-f1-1-nov.jpg" alt="Podio F1 1 de noviembre"></div><p class="caption">1 de noviembre</p></figure>
+        <figure><div class="pic"><img src="assets/recap/09-podio-f1-15-nov.jpg" alt="Podio F1 15 de noviembre"></div><p class="caption">15 de noviembre</p></figure>
+        <figure><div class="pic"><img src="assets/recap/13-podio-f1-15-nov-b.jpg" alt="Podio F1 15 de noviembre"></div><p class="caption">15 de noviembre</p></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="bg"></div>
+    <div class="stage">
+      <div class="head">
+        <p class="kicker">OTRAS PISTAS</p>
+        <h2>También corrimos en Las Perdices</h2>
+      </div>
+      <div class="shot-grid two">
+        <figure>
+          <div class="pic"><img src="assets/recap/14-las-perdices.jpg" alt="GKD en Las Perdices"></div>
+          <p class="caption">Sportkart390 / Las Perdices.</p>
+        </figure>
+        <figure>
+          <div class="pic"><img src="assets/recap/15-las-perdices-karts.jpg" alt="GKD en karts en Las Perdices"></div>
+          <p class="caption">En pista.</p>
+        </figure>
+      </div>
+      <div class="shot-grid" style="margin-top:12px">
+        <figure><div class="pic"><img src="assets/recap/20-noche-15-16.jpg" alt="Karts de noche"></div></figure>
+        <figure><div class="pic"><img src="assets/recap/21-noche-rojo.jpg" alt="Kart de noche"></div></figure>
+        <figure><div class="pic"><img src="assets/recap/16-noche-solo.jpg" alt="Kart solo"></div></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="bg blur" style="background-image:url('assets/recap/22-parrilla.jpg')"></div>
+    <div class="stage">
+      <p class="kicker">HOY</p>
+      <h1 style="font-size:clamp(40px,5vw,64px);max-width:14ch">La final<br>todavía<br>no se corre.</h1>
+      <p class="lead" style="margin-top:16px">F1 y F2 siguen abiertos. Después, 2027.</p>
+    </div>
+  </section>
+
+
+  <section class="slide">
     <div class="bg"></div>
     <div class="stage">
       <div class="mark"><i></i><b>GK<span>D</span></b></div>
@@ -848,11 +1177,45 @@
     b.addEventListener('click', () => go(n));
     dots.appendChild(b);
   });
+  const RACE = {"f1d": [{"month": "Mar", "rows": [["JAVIER V", 18.0], ["PAJARITO", 16.0], ["PANCHOV", 15.0], ["WIDOW", 14.0], ["ADOLFO", 13.0]]}, {"month": "Abr", "rows": [["JAVIER V", 18.0], ["NICO E", 18.0], ["ADOLFO", 16.0], ["PAJARITO", 16.0], ["PANCHOV", 15.0]]}, {"month": "May", "rows": [["ADOLFO", 34.0], ["NICO E", 34.0], ["CRIS", 29.0], ["PAJARITO", 29.0], ["PANCHOV", 29.0]]}, {"month": "Jun", "rows": [["NICO E", 51.0], ["ADOLFO", 50.0], ["WIDOW", 44.0], ["PAJARITO", 43.0], ["PANCHOV", 41.0]]}, {"month": "Jul", "rows": [["ADOLFO", 67.0], ["NICO E", 67.0], ["WIDOW", 58.0], ["CRIS", 53.0], ["PAJARITO", 52.0]]}, {"month": "Ago", "rows": [["NICO E", 84.0], ["ADOLFO", 83.0], ["WIDOW", 71.0], ["PAJARITO", 67.0], ["CRIS", 64.0]]}, {"month": "Sep", "rows": [["NICO E", 101.0], ["ADOLFO", 98.0], ["WIDOW", 83.0], ["PAJARITO", 79.0], ["CRIS", 72.0]]}, {"month": "Oct", "rows": [["NICO E", 117.0], ["ADOLFO", 112.0], ["WIDOW", 91.0], ["PAJARITO", 88.0], ["PANCHOV", 78.0]]}, {"month": "Nov", "rows": [["ADOLFO", 129.0], ["NICO E", 125.0], ["WIDOW", 97.0], ["PAJARITO", 96.0], ["PANCHOV", 91.0]]}], "f2d": [{"month": "Mar", "rows": [["GIORGIO", 17.0], ["JUAN CAMPOS", 17.0], ["MATIAS", 15.0], ["ALFRE", 14.0], ["TOMÁS V", 13.0]]}, {"month": "Abr", "rows": [["GIORGIO", 17.0], ["JUAN CAMPOS", 17.0], ["JOSE MANUEL", 15.0], ["MATIAS", 15.0], ["ALFRE", 14.0]]}, {"month": "May", "rows": [["GIORGIO", 34.0], ["JUAN CAMPOS", 33.0], ["MATIAS", 29.0], ["STEPHY", 26.0], ["SEBA R", 24.0]]}, {"month": "Jun", "rows": [["GIORGIO", 51.0], ["JUAN CAMPOS", 49.0], ["STEPHY", 39.0], ["IGNACIO R", 35.0], ["GIANFRANCO", 33.0]]}, {"month": "Jul", "rows": [["GIORGIO", 68.0], ["JUAN CAMPOS", 66.0], ["STEPHY", 54.0], ["GIANFRANCO", 49.0], ["IGNACIO R", 49.0]]}, {"month": "Ago", "rows": [["JUAN CAMPOS", 83.0], ["GIORGIO", 80.0], ["STEPHY", 66.0], ["IGNACIO R", 64.0], ["GIANFRANCO", 57.0]]}, {"month": "Sep", "rows": [["JUAN CAMPOS", 100.0], ["GIORGIO", 94.0], ["STEPHY", 81.0], ["IGNACIO R", 76.0], ["GIANFRANCO", 70.0]]}, {"month": "Oct", "rows": [["JUAN CAMPOS", 114.0], ["GIORGIO", 111.0], ["STEPHY", 91.0], ["IGNACIO R", 87.0], ["GIANFRANCO", 86.0]]}, {"month": "Nov", "rows": [["JUAN CAMPOS", 129.0], ["GIORGIO", 127.0], ["STEPHY", 100.0], ["IGNACIO R", 90.0], ["GIANFRANCO", 86.0]]}], "f1t": [{"month": "Mar", "rows": [["McLaren", 30.0], ["Cadillac", 22.0], ["Ferrari", 21.0], ["Williams", 18.0], ["Audi", 17.0]]}, {"month": "Abr", "rows": [["Ferrari", 45.0], ["McLaren", 42.0], ["Aston Martin", 37.0], ["Cadillac", 37.0], ["Audi", 36.0]]}, {"month": "May", "rows": [["Ferrari", 62.0], ["Audi", 59.0], ["Mercedes", 59.0], ["Aston Martin", 57.0], ["Cadillac", 54.0]]}, {"month": "Jun", "rows": [["Mercedes", 88.0], ["Aston Martin", 76.0], ["Ferrari", 76.0], ["Audi", 75.5], ["McLaren", 72.0]]}, {"month": "Jul", "rows": [["Mercedes", 113.0], ["Audi", 104.5], ["Aston Martin", 96.0], ["McLaren", 94.0], ["Ferrari", 92.0]]}, {"month": "Ago", "rows": [["Mercedes", 132.0], ["Aston Martin", 121.0], ["Audi", 118.5], ["McLaren", 112.0], ["Ferrari", 109.0]]}, {"month": "Sep", "rows": [["Mercedes", 154.0], ["Aston Martin", 144.0], ["Audi", 134.0], ["McLaren", 123.0], ["Williams", 120.0]]}, {"month": "Oct", "rows": [["Mercedes", 172.5], ["Aston Martin", 172.0], ["Audi", 140.0], ["McLaren", 138.0], ["Williams", 128.0]]}, {"month": "Nov", "rows": [["Mercedes", 192.5], ["Aston Martin", 179.0], ["McLaren", 164.0], ["Audi", 157.0], ["Williams", 143.0]]}], "f2t": [{"month": "Mar", "rows": [["Brabham", 30.0], ["BMW", 27.0], ["Jaguar", 27.0], ["Ferrari Classic", 25.0], ["Lotus", 16.0]]}, {"month": "Abr", "rows": [["Brabham", 57.0], ["Jaguar", 57.0], ["Ferrari Classic", 46.0], ["BMW", 45.0], ["Lotus", 30.0]]}, {"month": "May", "rows": [["Jaguar", 85.0], ["Brabham", 76.5], ["Ferrari Classic", 61.0], ["Lotus", 59.0], ["BMW", 51.5]]}, {"month": "Jun", "rows": [["Jaguar", 112.0], ["Brabham", 94.0], ["Lotus", 80.0], ["Ferrari Classic", 74.0], ["Renault", 64.0]]}, {"month": "Jul", "rows": [["Jaguar", 144.0], ["Brabham", 112.0], ["Lotus", 105.0], ["Ferrari Classic", 103.0], ["BMW", 75.5]]}, {"month": "Ago", "rows": [["Jaguar", 173.0], ["Lotus", 120.0], ["Brabham", 118.0], ["Ferrari Classic", 110.0], ["BMW", 85.5]]}, {"month": "Sep", "rows": [["Jaguar", 205.0], ["Lotus", 142.0], ["Brabham", 132.0], ["Ferrari Classic", 132.0], ["BMW", 96.5]]}, {"month": "Oct", "rows": [["Jaguar", 211.0], ["Lotus", 160.0], ["Brabham", 155.0], ["Ferrari Classic", 153.0], ["BMW", 102.5]]}, {"month": "Nov", "rows": [["Jaguar", 235.0], ["Brabham", 178.0], ["Lotus", 171.0], ["Ferrari Classic", 168.5], ["Benetton", 118.5]]}]};
+  let raceTimer = null;
+  function paintRace(box, frame) {
+    const rows = frame.rows;
+    const max = Math.max(...rows.map(r => r[1]), 1);
+    const key = rows.map(r => r[0]).join('|');
+    if (box.dataset.key !== key) {
+      box.dataset.key = key;
+      box.innerHTML = '<div class="meta"><b class="month"></b><span>puntos</span></div>' +
+        rows.map((r, idx) => '<div class="lane"><span class="rk">' + (idx+1) + '</span><span class="nm"></span><span class="barwrap"><span class="bar"></span></span><span class="pt"></span></div>').join('');
+    }
+    box.querySelector('.month').textContent = frame.month;
+    [...box.querySelectorAll('.lane')].forEach((lane, idx) => {
+      const row = rows[idx];
+      lane.querySelector('.nm').textContent = row[0];
+      lane.querySelector('.pt').textContent = row[1];
+      lane.querySelector('.bar').style.width = (row[1] / max * 100) + '%';
+    });
+  }
+  function playRace(slide) {
+    clearInterval(raceTimer);
+    const box = slide.querySelector('.race');
+    if (!box) return;
+    const frames = RACE[box.dataset.race];
+    let step = 0;
+    box.dataset.key = '';
+    paintRace(box, frames[0]);
+    raceTimer = setInterval(() => {
+      step += 1;
+      if (step >= frames.length) { clearInterval(raceTimer); return; }
+      paintRace(box, frames[step]);
+    }, 850);
+  }
   function go(n) {
     i = Math.max(0, Math.min(slides.length - 1, n));
     slides.forEach((s, k) => s.classList.toggle('active', k === i));
     [...dots.children].forEach((d, k) => d.classList.toggle('on', k === i));
     count.textContent = (i + 1) + ' / ' + slides.length;
+    playRace(slides[i]);
   }
   document.getElementById('prev').addEventListener('click', () => go(i - 1));
   document.getElementById('next').addEventListener('click', () => go(i + 1));
