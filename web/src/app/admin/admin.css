@@ -166,3 +166,135 @@
   border-color: rgba(34, 197, 94, 0.5);
   color: #4ade80;
 }
+
+/* ── Temporadas y pistas ───────────────────────────────────────────────── */
+
+.admin-seg {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 20px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-card-2);
+}
+
+.admin-seg button {
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: 7px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--gray-light);
+}
+
+.admin-seg button:hover { color: var(--white); }
+.admin-seg button[aria-pressed="true"] { background: var(--red); color: #fff; }
+
+.admin-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gray);
+  margin-bottom: 8px;
+}
+
+.admin-chips {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(116px, 1fr));
+  gap: 8px;
+  max-width: 560px;
+  margin-bottom: 20px;
+}
+
+.admin-chips button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-card-2);
+  color: var(--white);
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-align: left;
+}
+
+.admin-chips button:hover { border-color: var(--gray); }
+.admin-chips button[aria-pressed="true"] { border-color: var(--red); box-shadow: inset 0 0 0 1px var(--red); }
+.admin-chips small { font-size: 0.72rem; font-weight: 500; color: var(--gray); }
+
+.admin-hint {
+  color: var(--gray);
+  font-size: 0.85rem;
+  margin: 12px 0;
+}
+.admin-hint:last-child { margin-bottom: 0; }
+
+.admin-block { margin-bottom: 20px; }
+.admin-block .admin-scroll { margin-top: 12px; }
+
+/* Wide tables scroll inside the card instead of stretching the page. */
+.admin-scroll { overflow-x: auto; }
+.admin-scroll .admin-table td { white-space: nowrap; }
+
+.admin-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.admin-btn.small { padding: 8px 12px; font-size: 0.75rem; }
+
+.admin-msg-links { display: inline-flex; flex-wrap: wrap; gap: 16px; margin-left: 12px; }
+.admin-msg-links a, .admin-hint a { color: var(--white); text-decoration: underline; text-underline-offset: 3px; }
+
+.admin-two {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px;
+  align-items: start;
+}
+
+.admin-sub {
+  font-size: 0.9rem;
+  margin-bottom: 8px;
+}
+
+.admin-warnings {
+  margin: 0 0 20px;
+  padding: 12px 16px 12px 32px;
+  border-radius: 8px;
+  background: rgba(212, 175, 55, 0.1);
+  color: var(--gold);
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+.admin-tag {
+  display: inline-block;
+  padding: 2px 8px;
+  margin-right: 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 0.72rem;
+  color: var(--gray-light);
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .admin-shell { padding-left: 16px; padding-right: 16px; }
+  .admin-card { padding: 18px 16px; }
+}

@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { loadSiteData } from "@/lib/data";
 import { loadPublishedDebriefByDate } from "@/lib/debrief/load";
 import { buildDebriefShare } from "@/lib/share/debrief";
+import { seasonOfDate } from "@/lib/season";
 import { SHARE_SIZES } from "@/lib/share/data";
 import { loadShareFonts } from "@/lib/share/fonts";
 import { DebriefImage } from "@/lib/share/layouts";
@@ -20,7 +21,7 @@ export async function GET(request: Request) {
 
   const [item, site, fonts] = await Promise.all([
     loadPublishedDebriefByDate(date),
-    loadSiteData(),
+    loadSiteData(seasonOfDate(date)),
     loadShareFonts(),
   ]);
   if (!item) {
@@ -47,7 +48,7 @@ export async function GET(request: Request) {
   });
 
   const { width, height } = SHARE_SIZES[format];
-  return new ImageResponse(<DebriefImage data={share} format={format} />, {
+  return new ImageResponse(<DebriefImage data={share} format={format} season={site.season} />, {
     width,
     height,
     fonts,

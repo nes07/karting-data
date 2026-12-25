@@ -1,17 +1,24 @@
-import type { Metadata } from "next";
 import { PilotsSection } from "@/components/Sections";
 import { getSiteData } from "@/lib/get-site";
+import { seasonMetadata } from "@/lib/page-season";
+import { seasonFromParam } from "@/lib/season";
 
-export const metadata: Metadata = {
-  title: "Pilotos | GKD Championship 2026",
-  description: "Pilotos confirmados del Campeonato GKD 2026",
-};
+export const generateMetadata = seasonMetadata(
+  "Pilotos",
+  "Pilotos del Campeonato GKD"
+);
 
-export default async function PilotosPage() {
-  const site = await getSiteData();
+interface Props {
+  searchParams: Promise<{ temporada?: string }>;
+}
 
+export default async function PilotosPage({ searchParams }: Props) {
+  const season = seasonFromParam((await searchParams).temporada);
+  const site = await getSiteData(season);
   return (
     <PilotsSection
+      season={season}
+      closed={season === "2026" || site.data.teams.length > 0}
       data={site.data}
       driversF1={site.driversF1}
       driversF2={site.driversF2}

@@ -1,9 +1,17 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element */
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { CONSTRUCTOR_COLORS, teamLogoUrl } from "@/lib/constants";
+import {
+  categoryTitle,
+  CURRENT_SEASON,
+  isSeasonSchemaError,
+  SEASON_MIGRATION_HINT,
+  type SeasonView,
+} from "@/lib/season";
 
 interface DriverOpt {
   id: string;
@@ -18,6 +26,8 @@ interface TeamRow {
   driver2_id: string | null;
   photo_url: string | null;
   active: boolean;
+  /** Missing until migration 0011 runs: every team is from 2026. */
+  season?: number;
 }
 
 const ESCUDERIAS = Object.keys(CONSTRUCTOR_COLORS).filter((e) => e !== "RD");
@@ -27,6 +37,7 @@ export default function TeamsPage() {
   const [teams, setTeams] = useState<TeamRow[]>([]);
   const [drivers, setDrivers] = useState<DriverOpt[]>([]);
   const [msg, setMsg] = useState<string | null>(null);
+  const [season, setSeason] = useState<SeasonView>(CURRENT_SEASON);
   const [draft, setDraft] = useState({
     name: "",
     escuderia: "",
@@ -52,19 +63,46 @@ export default function TeamsPage() {
       name: draft.name.trim(),
       escuderia: draft.escuderia,
       category: draft.category,
+      // 2026 is the column default, so this also works before migration 0011.
+      ...(season === "2026" ? {} : { season: Number(season) }),
     });
     if (error) {
-      setMsg(error.message);
+      setMsg(isSeasonSchemaError(error.message) ? SEASON_MIGRATION_HINT : error.message);
       return;
     }
     setDraft({ name: "", escuderia: "", category: "F1" });
-    await load();
+    await refresh();
+  }
+
+  /** Reloads the list and refreshes the public pages. */
+  async function refresh() {
+    await Promise.all([load(), fetch("/api/admin/revalidate", { method: "POST" })]);
   }
 
   async function patch(id: string, p: Partial<TeamRow>) {
+    setMsg(null);
     const { error } = await supabase.from("teams").update(p).eq("id", id);
     if (error) setMsg(error.message);
-    await load();
+    await refresh();
+  }
+
+  function setSeat(t: TeamRow, seat: "driver1_id" | "driver2_id", driverId: string) {
+    const taken = teams.find(
+      (x) =>
+        driverId &&
+        String(x.season ?? 2026) === season &&
+        x.active &&
+        !(x.id === t.id && t[seat] === driverId) &&
+        (x.driver1_id === driverId || x.driver2_id === driverId)
+    );
+    if (taken) {
+      const alias = drivers.find((d) => d.id === driverId)?.alias;
+      if (season === "2027") {
+        setMsg(`${alias} ya tiene asiento en ${taken.name} de ${taken.category}. Libéralo primero.`);
+        return;
+      }
+    }
+    void patch(t.id, { [seat]: driverId || null });
   }
 
   async function uploadPhoto(t: TeamRow, file: File) {
@@ -82,13 +120,15 @@ export default function TeamsPage() {
     }
     const { data } = supabase.storage.from("fotos").getPublicUrl(path);
     const url = `${data.publicUrl}?v=${file.lastModified}`;
-    // Same escudería may appear in F1 and F2 — one photo applies to both.
-    const { error } = await supabase
+    // Same escudería may appear in F1 and F2 — one photo applies to both, but
+    // only within the season, so 2026 keeps its own.
+    const update = supabase
       .from("teams")
       .update({ photo_url: url })
       .eq("escuderia", t.escuderia);
+    const { error } = await (t.season == null ? update : update.eq("season", t.season));
     if (error) setMsg(error.message);
-    await load();
+    await refresh();
   }
 
   function seatSelect(t: TeamRow, seat: "driver1_id" | "driver2_id") {
@@ -96,7 +136,8 @@ export default function TeamsPage() {
       <select
         className="admin-select"
         value={t[seat] ?? ""}
-        onChange={(e) => patch(t.id, { [seat]: e.target.value || null })}
+        aria-label={seat === "driver1_id" ? "Piloto 1" : "Piloto 2"}
+        onChange={(e) => setSeat(t, seat, e.target.value)}
       >
         <option value="">— TBD —</option>
         {drivers.map((d) => (
@@ -106,11 +147,44 @@ export default function TeamsPage() {
     );
   }
 
+  const seasonTeams = teams.filter((t) => String(t.season ?? 2026) === season);
+
   return (
     <div>
+      <div className="admin-seg" role="group" aria-label="Temporada">
+        {(["2026", "2027"] as const).map((s) => (
+          <button
+            key={s}
+            type="button"
+            aria-pressed={s === season}
+            onClick={() => {
+              setSeason(s);
+              setMsg(null);
+            }}
+          >
+            {s}
+          </button>
+        ))}
+      </div>
+      {msg && (
+        <div className="admin-msg err" role="status">
+          {msg}
+        </div>
+      )}
+      {season === "2027" && (
+        <p className="admin-hint" style={{ marginTop: 0 }}>
+          {seasonTeams.length === 0 ? (
+            <>
+              Los 16 equipos se crean solos al cerrar la{" "}
+              <Link href="/admin/clasificatoria">clasificatoria</Link>.
+            </>
+          ) : (
+            "Las duplas de F1 y F2 con el mismo nombre forman una escudería de cuatro."
+          )}
+        </p>
+      )}
       <div className="admin-card">
-        <h2>Crear equipo nuevo</h2>
-        {msg && <div className="admin-msg err">{msg}</div>}
+        <h2>Crear equipo {season}</h2>
         <div className="admin-grid">
           <div className="admin-field">
             <label>Nombre (ej. Equipo 10)</label>
@@ -142,8 +216,8 @@ export default function TeamsPage() {
                 setDraft({ ...draft, category: e.target.value as "F1" | "F2" })
               }
             >
-              <option value="F1">F1 — New Era</option>
-              <option value="F2">F2 — Era Antigua</option>
+              <option value="F1">{categoryTitle("F1", season)}</option>
+              <option value="F2">{categoryTitle("F2", season)}</option>
             </select>
           </div>
         </div>
@@ -156,9 +230,10 @@ export default function TeamsPage() {
         </button>
       </div>
 
-      {(["F1", "F2"] as const).map((cat) => (
+      {seasonTeams.length > 0 && (["F1", "F2"] as const).map((cat) => (
         <div className="admin-card" key={cat}>
-          <h2>{cat === "F1" ? "🏎 New Era — F1" : "🏁 Era Antigua — F2"}</h2>
+          <h2>{categoryTitle(cat, season)}</h2>
+          <div className="admin-scroll">
           <table className="admin-table">
             <thead>
               <tr>
@@ -173,8 +248,9 @@ export default function TeamsPage() {
               </tr>
             </thead>
             <tbody>
-              {teams
+              {seasonTeams
                 .filter((t) => t.category === cat)
+                .sort((a, b) => a.name.localeCompare(b.name, "es", { numeric: true }))
                 .map((t) => {
                   const logo = t.photo_url ?? teamLogoUrl(t.escuderia);
                   return (
@@ -189,7 +265,7 @@ export default function TeamsPage() {
                               height: 40,
                               borderRadius: 8,
                               objectFit: "contain",
-                              background: "#111",
+                              background: t.photo_url ? "#111" : "#f4f4f5",
                             }}
                           />
                         ) : (
@@ -239,6 +315,7 @@ export default function TeamsPage() {
                 })}
             </tbody>
           </table>
+          </div>
         </div>
       ))}
     </div>

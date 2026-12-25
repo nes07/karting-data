@@ -1,7 +1,12 @@
 /* eslint-disable @next/next/no-img-element */
 import { CONSTRUCTOR_COLORS, teamLogoUrl } from "@/lib/constants";
 import { VueltaRapidaRow } from "@/lib/data";
-import { DriverStandingRow, TeamStandingRow } from "@/lib/scoring/types";
+import type { RoundColumn } from "@/lib/get-site";
+import {
+  DriverStandingRow,
+  SquadStandingRow,
+  TeamStandingRow,
+} from "@/lib/scoring/types";
 import { ShareButton } from "./ShareButton";
 import {
   fmtGap,
@@ -18,6 +23,15 @@ function RankBadge({ rank }: { rank: number }) {
   return <span className={rankBadgeClass(rank)}>{rank}</span>;
 }
 
+function RoundHeader({ round }: { round: RoundColumn }) {
+  return (
+    <>
+      {round.label}
+      {round.track && <span className="round-track">{round.track}</span>}
+    </>
+  );
+}
+
 function VariationBadge({ v }: { v: number | null }) {
   if (v == null) return <span className="vr-new">★</span>;
   if (v > 0) return <span className="vr-up-up">▲ {v}</span>;
@@ -29,7 +43,9 @@ export function PodiumDriver({
   rows,
   photos,
 }: {
-  rows: DriverStandingRow[];
+  rows: Array<
+    Pick<DriverStandingRow, "driverId" | "rank" | "alias" | "escuderia" | "totalPoints">
+  >;
   photos: Record<string, string>;
 }) {
   return (
@@ -79,7 +95,9 @@ export function PodiumTeam({
   rows,
   teamPhotos,
 }: {
-  rows: TeamStandingRow[];
+  rows: Array<
+    Pick<TeamStandingRow, "teamId" | "rank" | "escuderia" | "totalPoints">
+  >;
   teamPhotos: Record<string, string>;
 }) {
   return (
@@ -96,7 +114,11 @@ export function PodiumTeam({
                   className="podium-team-logo"
                   src={logo}
                   alt={t.escuderia}
-                  style={photo ? undefined : { objectFit: "contain", padding: 12 }}
+                  style={
+                    photo
+                      ? undefined
+                      : { objectFit: "contain", padding: 12, background: "#f4f4f5" }
+                  }
                 />
               ) : (
                 <div
@@ -131,11 +153,14 @@ export function PodiumTeam({
 
 export function DriversTable({
   rows,
-  months,
+  rounds,
+  hasDrop = true,
   shareEndpoint,
 }: {
   rows: DriverStandingRow[];
-  months: string[];
+  rounds: RoundColumn[];
+  /** False when the season has no worst-result drop (2027). */
+  hasDrop?: boolean;
   /** When set, each row gets a share button generating its highlight image. */
   shareEndpoint?: string;
 }) {
@@ -151,9 +176,9 @@ export function DriversTable({
             <th>Var</th>
             <th>Piloto</th>
             <th>Pts</th>
-            {months.map((m) => (
-              <th key={m}>
-                {m.slice(0, 3)}
+            {rounds.map((m) => (
+              <th key={m.raceId}>
+                <RoundHeader round={m} />
                 <br />
                 <span style={{ fontSize: "0.6rem", opacity: 0.6 }}>Pos / Pts fecha</span>
               </th>
@@ -164,7 +189,7 @@ export function DriversTable({
         </thead>
         <tbody>
           {rows.map((p) => {
-            const byMonth = new Map(p.races.map((r) => [r.monthLabel, r]));
+            const byRace = new Map(p.races.map((r) => [r.raceId, r]));
             return (
               <tr key={p.driverId} className={rowClass(p.rank)}>
                 <td>
@@ -178,17 +203,17 @@ export function DriversTable({
                   {p.isReserve ? " (RD)" : ""}
                 </td>
                 <td className="pts-total">{fmtPts(p.totalPoints)}</td>
-                {months.map((m) => {
-                  const r = byMonth.get(m);
+                {rounds.map((m) => {
+                  const r = byRace.get(m.raceId);
                   return (
                     <td
-                      key={m}
+                      key={m.raceId}
                       className={`pos-cell ${r ? "has-value" : ""}${r?.dropped ? " dropped" : ""}`}
                       title={
                         r?.dropped
                           ? "Peor desempeño descartado — no suma al total"
                           : r?.dnf
-                            ? "No terminó la carrera — suma participación, sin puntos por posición"
+                            ? "No terminó la carrera — sin puntos por posición"
                             : undefined
                       }
                     >
@@ -225,7 +250,7 @@ export function DriversTable({
           })}
         </tbody>
       </table>
-      {months.length >= 2 && (
+      {hasDrop && rounds.length >= 2 && (
         <p className="table-footnote">
           * Se descarta automáticamente el peor desempeño a la fecha de cada
           piloto (tachado). Las ausencias cuentan como peor resultado.
@@ -237,11 +262,14 @@ export function DriversTable({
 
 export function TeamsTable({
   rows,
-  months,
+  rounds,
+  hasDrop = true,
   shareEndpoint,
 }: {
   rows: TeamStandingRow[];
-  months: string[];
+  rounds: RoundColumn[];
+  /** False when the season has no worst-result drop (2027). */
+  hasDrop?: boolean;
   /** When set, each row gets a share button generating its highlight image. */
   shareEndpoint?: string;
 }) {
@@ -260,8 +288,10 @@ export function TeamsTable({
             <th>Piloto 1</th>
             <th>Piloto 2</th>
             <th>Pts</th>
-            {months.map((m) => (
-              <th key={m}>{m.slice(0, 3)}</th>
+            {rounds.map((m) => (
+              <th key={m.raceId}>
+                <RoundHeader round={m} />
+              </th>
             ))}
             {shareEndpoint && <th></th>}
           </tr>
@@ -269,7 +299,7 @@ export function TeamsTable({
         <tbody>
           {rows.map((t) => {
             const c = CONSTRUCTOR_COLORS[t.escuderia] ?? { bg: "#333", fg: "#fff" };
-            const byMonth = new Map(t.races.map((r) => [r.monthLabel, r]));
+            const byRace = new Map(t.races.map((r) => [r.raceId, r]));
             return (
               <tr key={t.teamId} className={rowClass(t.rank)}>
                 <td>
@@ -290,11 +320,11 @@ export function TeamsTable({
                 <td className="pts-small">{t.driver1Alias ?? "TBD"}</td>
                 <td className="pts-small">{t.driver2Alias ?? "TBD"}</td>
                 <td className="pts-total">{fmtPts(t.totalPoints)}</td>
-                {months.map((m) => {
-                  const r = byMonth.get(m);
+                {rounds.map((m) => {
+                  const r = byRace.get(m.raceId);
                   return (
                     <td
-                      key={m}
+                      key={m.raceId}
                       className="pts-small"
                       title={
                         r && r.droppedPoints !== 0
@@ -335,12 +365,93 @@ export function TeamsTable({
           })}
         </tbody>
       </table>
-      {months.length >= 2 && (
+      {hasDrop && rounds.length >= 2 && (
         <p className="table-footnote">
           * El badge gris −X indica el aporte descontado por el descarte
           automático del peor desempeño de un piloto del equipo.
         </p>
       )}
+    </div>
+  );
+}
+
+/** Escuderías of four: both pairs side by side and what each one adds. */
+export function SquadsTable({
+  rows,
+  rounds,
+  shareEndpoint,
+}: {
+  rows: SquadStandingRow[];
+  rounds: RoundColumn[];
+  shareEndpoint?: string;
+}) {
+  if (rows.length === 0) {
+    return <div className="table-empty">Aún no hay escuderías formadas.</div>;
+  }
+  const pair = (t: TeamStandingRow | null) =>
+    t ? [t.driver1Alias ?? "Libre", t.driver2Alias ?? "Libre"].join(" · ") : "—";
+  return (
+    <div className="standings-table-wrap">
+      <table className="standings-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Escudería</th>
+            <th>Pts</th>
+            <th>Dupla F1</th>
+            <th>F1</th>
+            <th>Dupla F2</th>
+            <th>F2</th>
+            {rounds.map((m) => (
+              <th key={m.raceId}>
+                <RoundHeader round={m} />
+              </th>
+            ))}
+            {shareEndpoint && <th></th>}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((s) => {
+            const c = CONSTRUCTOR_COLORS[s.escuderia] ?? { bg: "#333", fg: "#fff" };
+            const byRace = new Map(s.races.map((r) => [r.raceId, r]));
+            return (
+              <tr key={s.escuderia} className={rowClass(s.rank)}>
+                <td>
+                  <RankBadge rank={s.rank} />
+                </td>
+                <td>
+                  <span
+                    className="constructor-badge"
+                    style={{ background: c.bg, color: c.fg }}
+                  >
+                    {s.escuderia}
+                  </span>
+                </td>
+                <td className="pts-total">{fmtPts(s.totalPoints)}</td>
+                <td className="pts-small">{pair(s.f1)}</td>
+                <td className="pts-small">{fmtPts(s.pointsF1)}</td>
+                <td className="pts-small">{pair(s.f2)}</td>
+                <td className="pts-small">{fmtPts(s.pointsF2)}</td>
+                {rounds.map((m) => (
+                  <td key={m.raceId} className="pts-small">
+                    {byRace.has(m.raceId) ? fmtPts(byRace.get(m.raceId)!.points) : "—"}
+                  </td>
+                ))}
+                {shareEndpoint && (
+                  <td className="share-cell">
+                    <ShareButton
+                      compact
+                      endpoint={`${shareEndpoint}&highlight=${encodeURIComponent(s.escuderia)}`}
+                      filename={`gkd-escuderia-${s.escuderia.toLowerCase().replace(/\s+/g, "-")}`}
+                      title={`${s.escuderia} — GKD Championship`}
+                    />
+                  </td>
+                )}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
     </div>
   );
 }
@@ -449,15 +560,17 @@ export function VueltaRapidaTable({
   rows,
   shareEndpoint,
   categories,
+  empty = "Aún no hay datos de vuelta rápida.",
 }: {
   rows: VueltaRapidaRow[];
   /** When set, each row gets a share button generating its highlight image. */
   shareEndpoint?: string;
   /** Category per alias (official seat); adds a CAT column when provided. */
   categories?: Record<string, "F1" | "F2" | null | undefined>;
+  empty?: string;
 }) {
   if (rows.length === 0) {
-    return <div className="table-empty">Aún no hay datos de vuelta rápida.</div>;
+    return <div className="table-empty">{empty}</div>;
   }
   const leaderTime = rows[0]?.time ?? null;
   return (

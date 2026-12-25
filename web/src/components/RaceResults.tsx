@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { CONSTRUCTOR_COLORS } from "@/lib/constants";
 import { ChampionshipData, Category } from "@/lib/scoring/types";
 import { positionPoints } from "@/lib/scoring/engine";
+import { trackById, type SeasonView } from "@/lib/season";
 import { ShareButton } from "./ShareButton";
 import { formatShortDate, rankBadgeClass, rowClass } from "./format";
 import { PodiumResults } from "./standings-widgets";
@@ -27,11 +28,13 @@ interface DateBlock {
   raceId: string;
   monthLabel: string;
   date: string;
+  /** Venue, shown when the season has more than one. */
+  track: string | null;
   f1: ResultRow[];
   f2: ResultRow[];
 }
 
-function buildBlocks(data: ChampionshipData): DateBlock[] {
+function buildBlocks(data: ChampionshipData, season: SeasonView): DateBlock[] {
   const aliasById = new Map(data.drivers.map((d) => [d.id, d.alias]));
   const escByTeam = new Map(data.teams.map((t) => [t.id, t.escuderia]));
   const escByDriver: Record<Category, Map<string, string>> = {
@@ -72,6 +75,7 @@ function buildBlocks(data: ChampionshipData): DateBlock[] {
       raceId: race.id,
       monthLabel: race.monthLabel,
       date: race.date,
+      track: season === "2026" ? null : trackById(race.track ?? "speedpark").short,
       f1: mk("F1"),
       f2: mk("F2"),
     });
@@ -113,7 +117,7 @@ function ResultsTable({
                   {r.isDnf ? (
                     <span
                       className="rank-badge dnf"
-                      title="No terminó la carrera — suma participación, sin puntos por posición"
+                      title="No terminó la carrera — sin puntos por posición"
                     >
                       DNF
                     </span>
@@ -159,13 +163,15 @@ function ResultsTable({
 }
 
 export function RaceResults({
+  season,
   data,
   photos,
 }: {
+  season: SeasonView;
   data: ChampionshipData;
   photos: Record<string, string>;
 }) {
-  const blocks = useMemo(() => buildBlocks(data), [data]);
+  const blocks = useMemo(() => buildBlocks(data, season), [data, season]);
   const [active, setActive] = useState(0);
   const [cat, setCat] = useState<Category>("F1");
 
@@ -175,7 +181,7 @@ export function RaceResults({
 
   const block = blocks[active];
   const rows = cat === "F1" ? block.f1 : block.f2;
-  const shareEndpoint = `/api/share/round?date=${block.date}&cat=${cat}`;
+  const shareEndpoint = `/api/share/round?temporada=${season}&date=${block.date}&cat=${cat}`;
 
   return (
     <>
@@ -195,7 +201,8 @@ export function RaceResults({
                 aria-selected={i === active}
                 onClick={() => setActive(i)}
               >
-                {b.monthLabel} — {formatShortDate(b.date)}
+                {b.monthLabel}
+                {b.track ? ` · ${b.track}` : ""} — {formatShortDate(b.date)}
               </button>
             ))}
           </div>

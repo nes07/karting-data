@@ -4,6 +4,7 @@ import { DotdEntry, MediaEntry, PenaltyEntry } from "@/lib/data";
 import { ChampionshipData, DriverStandingRow } from "@/lib/scoring/types";
 import { PilotPlaceholder } from "./Badges";
 import { ShareButton } from "./ShareButton";
+import type { SeasonView } from "@/lib/season";
 import { fmtPts, formatLongDate } from "./format";
 
 interface PilotEntry {
@@ -15,13 +16,13 @@ interface PilotEntry {
   points?: number;
 }
 
-function PilotCard({ p }: { p: PilotEntry }) {
+function PilotCard({ p, season }: { p: PilotEntry; season: SeasonView }) {
   return (
     <div className="pilot-card">
       {p.rank != null && (
         <ShareButton
           compact
-          endpoint={`/api/share/driver?alias=${encodeURIComponent(p.alias)}`}
+          endpoint={`/api/share/driver?temporada=${season}&alias=${encodeURIComponent(p.alias)}`}
           filename={`gkd-piloto-${p.alias.toLowerCase().replace(/\s+/g, "-")}`}
           title={`${p.alias} — GKD Championship`}
         />
@@ -46,11 +47,21 @@ function PilotCard({ p }: { p: PilotEntry }) {
   );
 }
 
+/** 2027 drops the modern/classic split: they are just F1 and F2. */
+function categoryLabel(cat: "F1" | "F2", season: SeasonView): string {
+  return season === "2026" ? CATEGORY_LABELS[cat] : cat;
+}
+
 export function PilotsSection({
+  season,
+  closed = true,
   data,
   driversF1,
   driversF2,
 }: {
+  season: SeasonView;
+  /** 2027: false until the qualifying list is closed. */
+  closed?: boolean;
   data: ChampionshipData;
   driversF1: DriverStandingRow[];
   driversF2: DriverStandingRow[];
@@ -100,13 +111,15 @@ export function PilotsSection({
     <section id="pilotos" className="section">
       <div className="container">
         <div className="section-header">
-          <span className="tag">Temporada 2026</span>
+          <span className="tag">Temporada {season}</span>
           <h2 className="section-title">
-            Pilotos <span className="accent">Confirmados</span>
+            Pilotos{" "}
+            <span className="accent">{closed ? "Confirmados" : "en Carrera"}</span>
           </h2>
           <p className="section-subtitle">
-            Ordenados por puntos del campeonato. Pasa el cursor sobre cada
-            piloto para ver su nombre.
+            {closed
+              ? "Ordenados por puntos del campeonato. Pasa el cursor sobre cada piloto para ver su nombre."
+              : "La pretemporada reparte 16 cupos en F1 y 16 en F2. Las categorías aparecen cuando se cierre la clasificatoria."}
           </p>
         </div>
         {(["F1", "F2"] as const).map((cat) => {
@@ -115,11 +128,11 @@ export function PilotsSection({
           return (
             <div className="teams-category" key={cat}>
               <div className="teams-category-title">
-                {cat === "F1" ? "🏎" : "🏁"} {CATEGORY_LABELS[cat]}
+                {cat === "F1" ? "🏎" : "🏁"} {categoryLabel(cat, season)}
               </div>
               <div className="pilots-grid">
                 {pilots.map((p) => (
-                  <PilotCard key={p.id} p={p} />
+                  <PilotCard key={p.id} p={p} season={season} />
                 ))}
               </div>
             </div>
@@ -127,10 +140,16 @@ export function PilotsSection({
         })}
         {pending.length > 0 && (
           <div className="teams-category">
-            <div className="teams-category-title">⏳ Por debutar</div>
+            <div className="teams-category-title">
+              {season === "2026"
+                ? "⏳ Por debutar"
+                : closed
+                  ? "Reservas"
+                  : "Buscando un cupo"}
+            </div>
             <div className="pilots-grid">
               {pending.map((p) => (
-                <PilotCard key={p.id} p={p} />
+                <PilotCard key={p.id} p={p} season={season} />
               ))}
             </div>
           </div>
@@ -186,7 +205,14 @@ export function TeamsSection({ data }: { data: ChampionshipData }) {
                         <img
                           src={logo}
                           alt={t.escuderia}
-                          style={{ maxWidth: "70%", maxHeight: "70%", objectFit: "contain" }}
+                          style={{
+                            maxWidth: "70%",
+                            maxHeight: "70%",
+                            padding: 12,
+                            borderRadius: 10,
+                            objectFit: "contain",
+                            background: "#f4f4f5",
+                          }}
                         />
                       </div>
                     ) : (
@@ -259,7 +285,11 @@ export function DotdSection({ entries }: { entries: DotdEntry[] }) {
                 <div className="dotd-meta">
                   <span className="dotd-date">{formatLongDate(e.date)}</span>
                   <span className="dotd-category">
-                    {e.category === "F1" ? "F1 Moderna" : "F1 Clásica"}
+                    {e.date >= "2027"
+                      ? e.category
+                      : e.category === "F1"
+                        ? "F1 Moderna"
+                        : "F1 Clásica"}
                   </span>
                 </div>
                 <div className="dotd-pilot-name">🏆 {e.alias}</div>

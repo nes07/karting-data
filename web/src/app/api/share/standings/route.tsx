@@ -8,6 +8,7 @@ import {
   buildVrShare,
   SHARE_SIZES,
 } from "@/lib/share/data";
+import { RANKED_TRACKS, seasonFromParam } from "@/lib/season";
 import { loadShareFonts } from "@/lib/share/fonts";
 import { StandingsImage } from "@/lib/share/layouts";
 import {
@@ -25,18 +26,24 @@ export async function GET(request: Request) {
   const type = sp.get("type") ?? "drivers";
   const cat = parseCategory(sp);
   const format = parseFormat(sp);
+  const season = seasonFromParam(sp.get("temporada"));
   const highlight = sp.get("highlight");
 
-  const [site, fonts] = await Promise.all([loadSiteData(), loadShareFonts()]);
+  const [site, fonts] = await Promise.all([loadSiteData(season), loadShareFonts()]);
 
   const driverPhotos = Object.fromEntries(
     site.data.drivers.filter((d) => d.photoUrl).map((d) => [d.alias, d.photoUrl!])
   );
 
   let data;
-  if (type === "teams") {
+  if (type === "teams" || type === "squads") {
     const teamPhotos: Record<string, string> = {};
-    const rows = cat === "F2" ? site.teamsF2 : site.teamsF1;
+    const isSquads = type === "squads";
+    const rows = isSquads
+      ? site.squads
+      : cat === "F2"
+        ? site.teamsF2
+        : site.teamsF1;
     for (const t of rows) {
       const supa = site.data.teams.find(
         (x) => x.escuderia === t.escuderia && x.category === cat
@@ -46,7 +53,7 @@ export async function GET(request: Request) {
     }
     data = buildTeamsShare(
       rows,
-      cat,
+      isSquads ? "ESCUDERÍAS" : `EQUIPOS ${cat}`,
       absolutizeRecord(teamPhotos, url.origin),
       format,
       highlight
@@ -64,12 +71,15 @@ export async function GET(request: Request) {
         if (alias && !escByAlias[alias]) escByAlias[alias] = t.escuderia;
       }
     }
+    const track =
+      RANKED_TRACKS.find((t) => t.id === sp.get("pista")) ?? RANKED_TRACKS[0];
     data = buildVrShare(
-      site.vueltaRapida,
+      site.vrByTrack[track.id] ?? [],
       absolutizeRecord(driverPhotos, url.origin),
       escByAlias,
       format,
-      highlight
+      highlight,
+      season === "2026" ? "RANKING GKD" : track.name.toUpperCase()
     );
   } else {
     data = buildDriversShare(
@@ -86,7 +96,7 @@ export async function GET(request: Request) {
   }
 
   const { width, height } = SHARE_SIZES[format];
-  return new ImageResponse(<StandingsImage data={data} format={format} />, {
+  return new ImageResponse(<StandingsImage data={data} format={format} season={season} />, {
     width,
     height,
     fonts,

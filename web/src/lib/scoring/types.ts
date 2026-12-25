@@ -1,3 +1,5 @@
+import type { RaceStage, TrackId } from "@/lib/season";
+
 export type Category = "F1" | "F2";
 
 export interface Driver {
@@ -29,6 +31,9 @@ export interface Race {
   isOfficial: boolean;
   /** Local start time HH:MM:SS (America/Santiago). */
   startTime: string;
+  /** Venue. Rows without one predate 2027 and ran at Speedpark. */
+  track?: TrackId;
+  stage?: RaceStage;
 }
 
 export interface RaceResult {
@@ -100,6 +105,13 @@ export interface ScoringConfig {
   reserveTeamFactor: number;
   /** Bonus per official pilot present in a race, credited to the team (Art. 20). */
   teamParticipationPoint: number;
+  /**
+   * 2027 scale for a grid of N: the winner earns N+9 and the last one 1.
+   * Unset keeps the linear 2026 scale (maxPoints).
+   */
+  gridSize?: number;
+  /** Automatic worst-result drop. Defaults to true (2026); 2027 has none. */
+  dropWorst?: boolean;
 }
 
 // Note: F2 originally awarded max 15 (standings.py), but the live sheet now
@@ -110,6 +122,17 @@ export const DEFAULT_SCORING_CONFIG: ScoringConfig = {
   dotdPoint: 1,
   reserveTeamFactor: 0.5,
   teamParticipationPoint: 1,
+};
+
+/** 2027: 16-driver grids, every round counts, attendance is not a bonus. */
+export const SCORING_CONFIG_2027: ScoringConfig = {
+  maxPoints: { F1: 16, F2: 16 },
+  participationPoint: 0,
+  dotdPoint: 1,
+  reserveTeamFactor: 0.5,
+  teamParticipationPoint: 0,
+  gridSize: 16,
+  dropWorst: false,
 };
 
 export interface ChampionshipData {
@@ -191,4 +214,18 @@ export interface TeamStandingRow {
   posProm: number | null;
   bestTime: number | null;
   variation: number | null;
+}
+
+/** A 2027 escudería: the F1 pair plus the F2 pair that share its name. */
+export interface SquadStandingRow {
+  rank: number;
+  escuderia: string;
+  f1: TeamStandingRow | null;
+  f2: TeamStandingRow | null;
+  pointsF1: number;
+  pointsF2: number;
+  totalPoints: number;
+  races: Array<{ raceId: string; monthLabel: string; points: number }>;
+  posProm: number | null;
+  bestTime: number | null;
 }

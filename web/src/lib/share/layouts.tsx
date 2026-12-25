@@ -3,6 +3,7 @@
  * Satori rules: flexbox only, inline styles, explicit display:flex on
  * multi-child divs. Photos must be absolute URLs.
  */
+import type { SeasonView } from "@/lib/season";
 import type { CSSProperties, ReactNode } from "react";
 import { CONSTRUCTOR_COLORS } from "@/lib/constants";
 import type { DebriefShare } from "./debrief";
@@ -34,7 +35,7 @@ const HEAD = "Microgramma";
 const BODY = "Inter";
 
 const SITE_URL = "gkd-racing.cl";
-const HASHTAG = "#NEWERA2026";
+const hashtag = (season: SeasonView) => `#NEWERA${season}`;
 
 function ringColor(rank: number): string {
   if (rank === 1) return C.gold;
@@ -258,9 +259,34 @@ function Avatar({
 }) {
   const badge = rank != null ? badgeColors(rank) : null;
   const badgeSize = Math.max(36, Math.round(size * 0.26));
+  // Constructor logos are dark: shown whole, on a light plate.
+  const isLogo = photo?.includes("/logos/") ?? false;
+  const inner = Math.round(size * 0.66);
   return (
     <div style={{ display: "flex", position: "relative", width: size, height: size }}>
-      {photo ? (
+      {photo && isLogo ? (
+        <div
+          style={{
+            width: size,
+            height: size,
+            borderRadius: 999,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            backgroundColor: "#f4f4f5",
+            border: `${Math.max(4, Math.round(size * 0.035))}px solid ${ring}`,
+          }}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={photo}
+            alt={label}
+            width={inner}
+            height={inner}
+            style={{ width: inner, height: inner, objectFit: "contain" }}
+          />
+        </div>
+      ) : photo ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={photo}
@@ -779,7 +805,7 @@ function Table({
   );
 }
 
-function Footer({ pageInfo }: { pageInfo?: string }) {
+function Footer({ pageInfo, season }: { pageInfo?: string; season: SeasonView }) {
   return (
     <div
       style={{
@@ -811,7 +837,7 @@ function Footer({ pageInfo }: { pageInfo?: string }) {
           marginTop: 6,
         }}
       >
-        {HASHTAG}
+        {hashtag(season)}
       </div>
       {pageInfo ? (
         <div style={{ fontSize: 20, color: C.gray, marginTop: 8, letterSpacing: 2 }}>
@@ -827,9 +853,11 @@ function Footer({ pageInfo }: { pageInfo?: string }) {
 export function StandingsImage({
   data,
   format,
+  season,
 }: {
   data: StandingsShare;
   format: ShareFormat;
+  season: SeasonView;
 }) {
   const { width, height } = SHARE_SIZES[format];
   const tableRows = data.rows;
@@ -855,7 +883,7 @@ export function StandingsImage({
         compact={compact}
         canvasWidth={width - 112}
       />
-      <Footer />
+      <Footer season={season} />
     </Frame>
   );
 }
@@ -863,9 +891,11 @@ export function StandingsImage({
 export function DriverProfileImage({
   profile,
   format,
+  season,
 }: {
   profile: DriverProfileShare;
   format: ShareFormat;
+  season: SeasonView;
 }) {
   const { width, height } = SHARE_SIZES[format];
   const story = format === "story";
@@ -1039,12 +1069,20 @@ export function DriverProfileImage({
           </div>
         </div>
       </div>
-      <Footer />
+      <Footer season={season} />
     </Frame>
   );
 }
 
-export function RoundImage({ round, format }: { round: RoundShare; format: ShareFormat }) {
+export function RoundImage({
+  round,
+  format,
+  season,
+}: {
+  round: RoundShare;
+  format: ShareFormat;
+  season: SeasonView;
+}) {
   const { width, height } = SHARE_SIZES[format];
   const tableRows: ShareRow[] = round.rows.map((r) => ({
     rank: r.pos,
@@ -1104,7 +1142,7 @@ export function RoundImage({ round, format }: { round: RoundShare; format: Share
         extraHeader="PTS"
         canvasWidth={width - 112}
       />
-      <Footer />
+      <Footer season={season} />
     </Frame>
   );
 }
@@ -1134,7 +1172,15 @@ function debriefNameSize(alias: string, cardW: number): number {
   return Math.max(13, Math.min(cap, fit));
 }
 
-export function DebriefImage({ data, format }: { data: DebriefShare; format: ShareFormat }) {
+export function DebriefImage({
+  data,
+  format,
+  season,
+}: {
+  data: DebriefShare;
+  format: ShareFormat;
+  season: SeasonView;
+}) {
   const { width, height } = SHARE_SIZES[format];
   const inner = width - 112;
   const gap = 14;
@@ -1243,7 +1289,7 @@ export function DebriefImage({ data, format }: { data: DebriefShare; format: Sha
             ))}
           </div>
         ) : null}
-        <Footer />
+        <Footer season={season} />
       </div>
     </Frame>
   );

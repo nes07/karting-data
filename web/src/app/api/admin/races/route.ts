@@ -3,11 +3,9 @@ import { createClient } from "@/lib/supabase/server";
 import { getAdminUser } from "@/lib/admin";
 import { normalizeStartTime } from "@/lib/race-datetime";
 import { revalidatePublicSite } from "@/lib/revalidate-public";
-import {
-  isStartTimeSchemaError,
-  raceRowWithOptionalStartTime,
-  stripStartTime,
-} from "@/lib/races-schema";
+import { saveRace } from "@/lib/races-db";
+import { isStartTimeSchemaError } from "@/lib/races-schema";
+import { stageOf, trackIdOf } from "@/lib/season";
 
 interface RaceBody {
   id?: string;
@@ -15,6 +13,8 @@ interface RaceBody {
   monthLabel: string;
   startTime?: string;
   isOfficial?: boolean;
+  track?: string;
+  stage?: string;
 }
 
 async function hasStartTimeColumn(supabase: Awaited<ReturnType<typeof createClient>>) {
@@ -45,61 +45,58 @@ export async function POST(request: Request) {
 
   const supabase = await createClient();
   const includeStartTime = await hasStartTimeColumn(supabase);
-  const row = raceRowWithOptionalStartTime(
-    body.date,
-    body.monthLabel.trim(),
-    body.isOfficial ?? true,
-    normalizeStartTime(body.startTime ?? "12:00:00"),
-    includeStartTime
+  const track = trackIdOf(body.track);
+  const stage = stageOf(body.stage);
+
+  const { data: existing, error: fetchErr } = body.id
+    ? await supabase.from("races").select("*").eq("id", body.id).single()
+    : { data: null, error: null };
+  if (fetchErr) {
+    return NextResponse.json({ error: fetchErr.message }, { status: 500 });
+  }
+
+  const result = await saveRace(
+    supabase,
+    {
+      date: body.date,
+      month_label: body.monthLabel.trim(),
+      // Only league rounds score.
+      is_official: stage === "league" && (body.isOfficial ?? true),
+      track,
+      stage,
+      ...(includeStartTime
+        ? { start_time: normalizeStartTime(body.startTime ?? "12:00:00") }
+        : {}),
+    },
+    body.id
   );
-
-  if (body.id) {
-    const { data: existing, error: fetchErr } = await supabase
-      .from("races")
-      .select("date")
-      .eq("id", body.id)
-      .single();
-    if (fetchErr) {
-      return NextResponse.json({ error: fetchErr.message }, { status: 500 });
-    }
-    if (existing.date !== body.date) {
-      const { error: lapErr } = await supabase
-        .from("lap_times")
-        .update({ session_date: body.date })
-        .eq("session_date", existing.date);
-      if (lapErr) {
-        return NextResponse.json({ error: lapErr.message }, { status: 500 });
-      }
-    }
+  if ("error" in result) {
+    return NextResponse.json({ error: result.error }, { status: 500 });
   }
 
-  let needsMigration = !includeStartTime;
-
-  let result = body.id
-    ? await supabase.from("races").update(row).eq("id", body.id).select("id").single()
-    : await supabase.from("races").upsert(row, { onConflict: "date" }).select("id").single();
-
-  if (result.error && includeStartTime && isStartTimeSchemaError(result.error.message)) {
-    needsMigration = true;
-    const fallback = stripStartTime(row);
-    result = body.id
-      ? await supabase.from("races").update(fallback).eq("id", body.id).select("id").single()
-      : await supabase
-          .from("races")
-          .upsert(fallback, { onConflict: "date" })
-          .select("id")
-          .single();
-  }
-
-  if (result.error) {
-    return NextResponse.json({ error: result.error.message }, { status: 500 });
+  // Laps belong to a date and a venue: they follow the race when it moves.
+  const from = trackIdOf(existing?.track);
+  if (existing && (existing.date !== body.date || from !== track)) {
+    const base = supabase
+      .from("lap_times")
+      .update({
+        session_date: body.date,
+        ...(existing.track != null ? { track } : {}),
+      })
+      .eq("session_date", existing.date);
+    const { error: lapErr } = await (existing.track != null
+      ? base.eq("track", from)
+      : base);
+    if (lapErr) {
+      return NextResponse.json({ error: lapErr.message }, { status: 500 });
+    }
   }
 
   revalidatePublicSite();
   return NextResponse.json({
     ok: true,
-    id: result.data.id,
-    needsMigration,
+    id: result.id,
+    needsMigration: !includeStartTime,
   });
 }
 

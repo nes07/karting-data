@@ -1,13 +1,19 @@
-import type { Metadata } from "next";
 import { PenaltiesSection } from "@/components/Sections";
 import { getSiteData } from "@/lib/get-site";
+import { seasonMetadata } from "@/lib/page-season";
+import { seasonFromParam } from "@/lib/season";
 
-export const metadata: Metadata = {
-  title: "Penalizaciones | GKD Championship 2026",
-  description: "Sanciones oficiales del Campeonato GKD 2026",
-};
+export const generateMetadata = seasonMetadata(
+  "Penalizaciones",
+  "Sanciones oficiales del Campeonato GKD"
+);
 
-export default async function PenalizacionesPage() {
-  const site = await getSiteData();
+interface Props {
+  searchParams: Promise<{ temporada?: string }>;
+}
+
+export default async function PenalizacionesPage({ searchParams }: Props) {
+  const season = seasonFromParam((await searchParams).temporada);
+  const site = await getSiteData(season);
   return <PenaltiesSection entries={site.penalties} />;
 }

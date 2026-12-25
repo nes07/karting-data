@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { getAdminUser } from "@/lib/admin";
-import { loadSiteData } from "@/lib/data";
-import { factsForRace, officialRacesWithResults } from "@/lib/debrief/load";
+import { allRacesWithResults, factsForRace } from "@/lib/debrief/load";
 import { buildNarration, buildResumenPayload } from "@/lib/resumen/payload";
 import type { Category } from "@/lib/scoring/types";
 
@@ -14,8 +13,7 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   const raceId = url.searchParams.get("raceId");
   const cat = (url.searchParams.get("cat") ?? "F1") as Category;
-  const site = await loadSiteData();
-  const races = officialRacesWithResults(site.data);
+  const races = await allRacesWithResults();
 
   if (!raceId) {
     return NextResponse.json({

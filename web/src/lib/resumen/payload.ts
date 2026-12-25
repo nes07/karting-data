@@ -87,6 +87,6 @@ export function buildNarration(p: ResumenPayload): string {
       );
     }
   }
-  bits.push("GKD Championship. New Era 2026.");
+  bits.push(`GKD Championship. New Era ${p.date.slice(0, 4)}.`);
   return bits.join(" ");
 }

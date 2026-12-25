@@ -2,11 +2,16 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getAdminUser } from "@/lib/admin";
 import { compactGridPositions } from "@/lib/karteando-quali";
-import { dedupeLapTimes } from "@/lib/lap-times";
+import { saveLapTimes } from "@/lib/lap-times-db";
+import { saveRace } from "@/lib/races-db";
+import { invalidF1Reserves } from "@/lib/reserves";
+import { stageOf, trackIdOf } from "@/lib/season";
 import { revalidatePublicSite } from "@/lib/revalidate-public";
 
 interface PublishBody {
   date: string; // ISO
+  /** Venue; defaults to Speedpark. */
+  track?: string;
   monthLabel: string;
   isOfficial: boolean;
   results: Array<{
@@ -50,21 +55,53 @@ export async function POST(request: Request) {
 
   const supabase = await createClient();
 
-  // 1. Race row (idempotent on date)
-  const { data: race, error: raceErr } = await supabase
+  const track = trackIdOf(body.track);
+  const closing = track === "sportkart390";
+
+  const { data: sameDay } = await supabase
     .from("races")
-    .upsert(
-      {
-        date: body.date,
-        month_label: body.monthLabel,
-        is_official: body.isOfficial,
-      },
-      { onConflict: "date" }
+    .select("*")
+    .eq("date", body.date);
+  if (
+    (sameDay ?? []).some(
+      (r) => trackIdOf(r.track) === track && stageOf(r.stage) === "preseason"
     )
-    .select("id")
-    .single();
-  if (raceErr) {
-    return NextResponse.json({ error: raceErr.message }, { status: 500 });
+  ) {
+    return NextResponse.json(
+      { error: "Esa fecha es de pretemporada: carga los tiempos en Tiempos por pista." },
+      { status: 400 }
+    );
+  }
+
+  // 2027: an F1 seat is only covered by the F2 pair of the same escudería.
+  const { data: teams } = await supabase.from("teams").select("*");
+  const invalid = invalidF1Reserves(body.date, body.results, teams ?? []);
+  if (invalid.length > 0) {
+    const { data: names } = await supabase
+      .from("drivers")
+      .select("alias")
+      .in("id", invalid);
+    return NextResponse.json(
+      {
+        error: `En F1 solo reemplaza alguien de la misma escudería: ${(names ?? [])
+          .map((n) => n.alias)
+          .join(", ")}.`,
+      },
+      { status: 400 }
+    );
+  }
+
+  // 1. Race row (idempotent on date + venue)
+  const race = await saveRace(supabase, {
+    date: body.date,
+    month_label: body.monthLabel,
+    // Sportkart390 closes the year outside the championship.
+    is_official: body.isOfficial && !closing,
+    track,
+    stage: closing ? "closing" : "league",
+  });
+  if ("error" in race) {
+    return NextResponse.json({ error: race.error }, { status: 500 });
   }
 
   // 2. Results
@@ -110,16 +147,9 @@ export async function POST(request: Request) {
 
   // 4. Lap times (best per driver for the session date)
   if (body.lapTimes.length > 0) {
-    const lapRows = dedupeLapTimes(body.lapTimes).map((l) => ({
-      driver_id: l.driverId,
-      session_date: body.date,
-      best_time: l.bestTime,
-    }));
-    const { error } = await supabase.from("lap_times").upsert(lapRows, {
-      onConflict: "driver_id,session_date",
-    });
-    if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
+    const lapErr = await saveLapTimes(supabase, body.date, track, body.lapTimes);
+    if (lapErr) {
+      return NextResponse.json({ error: lapErr }, { status: 500 });
     }
   }
 

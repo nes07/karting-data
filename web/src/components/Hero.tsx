@@ -3,11 +3,30 @@
 import { useEffect, useState } from "react";
 import { formatShortDate } from "./format";
 import { parseRaceStart } from "@/lib/race-datetime";
+import {
+  STAGE_LABELS,
+  trackById,
+  type RaceStage,
+  type SeasonView,
+  type TrackId,
+} from "@/lib/season";
 
 interface Props {
-  raceDates: Array<{ monthLabel: string; date: string; startTime: string }>;
+  season: SeasonView;
+  raceDates: Array<{
+    monthLabel: string;
+    date: string;
+    startTime: string;
+    track: TrackId;
+    stage: RaceStage;
+  }>;
   compact?: boolean;
 }
+
+const SUBTITLE: Record<SeasonView, string> = {
+  "2026": "F1 Moderna · F1 Clásica · Todos contra todos",
+  "2027": "F1 · F2 · Escuderías de cuatro · Tres pistas",
+};
 
 function pad(n: number): string {
   return String(n).padStart(2, "0");
@@ -50,7 +69,7 @@ const FEATURES = [
   },
 ] as const;
 
-export function Hero({ raceDates, compact }: Props) {
+export function Hero({ season, raceDates, compact }: Props) {
   const [now, setNow] = useState<Date | null>(null);
 
   useEffect(() => {
@@ -78,13 +97,13 @@ export function Hero({ raceDates, compact }: Props) {
       <div className="hero-bg"></div>
       <div className="hero-grid-lines"></div>
 
-      <p className="hero-eyebrow">Mundial de Karting 2026</p>
+      <p className="hero-eyebrow">Mundial de Karting {season}</p>
       <h1 className="hero-title">
         GKD
         <br />
         <span className="line2">Championship</span>
       </h1>
-      <p className="hero-sub">F1 Moderna · F1 Clásica · Todos contra todos</p>
+      <p className="hero-sub">{SUBTITLE[season]}</p>
 
       <div className="hero-features">
         {FEATURES.map((f) => (
@@ -99,13 +118,22 @@ export function Hero({ raceDates, compact }: Props) {
         {now &&
           (next ? (
             <>
-              <div className="next-race-label">Próxima carrera</div>
+              <div className="next-race-label">
+                {next.stage === "league"
+                  ? "Próxima carrera"
+                  : `Próxima fecha · ${STAGE_LABELS[next.stage]}`}
+              </div>
               <div className="next-race-date">
-                {next.monthLabel} — {formatShortDate(next.date)}
+                {season === "2026" ? next.monthLabel : trackById(next.track).name} —{" "}
+                {formatShortDate(next.date)}
               </div>
             </>
           ) : (
-            "Temporada completada"
+            <span className="next-race-label">
+              {season === "2026"
+                ? "Temporada completada"
+                : "Próxima fecha por confirmar"}
+            </span>
           ))}
       </div>
 

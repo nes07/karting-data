@@ -2,12 +2,12 @@ import type { Metadata, Viewport } from "next";
 import "./gkd.css";
 
 export const metadata: Metadata = {
-  title: "GKD Championship 2026",
+  title: "GKD Championship 2027",
   description:
-    "Campeonato GKD 2026 — Standings, tiempos, equipos y Driver of the Day",
+    "Campeonato GKD 2027 — Standings, tiempos, equipos y Driver of the Day",
   openGraph: {
-    title: "GKD Championship 2026",
-    description: "Standings, tiempos, equipos y más del Campeonato GKD 2026",
+    title: "GKD Championship 2027",
+    description: "Standings, tiempos, equipos y más del Campeonato GKD 2027",
     type: "website",
   },
 };

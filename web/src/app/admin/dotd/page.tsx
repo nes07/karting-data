@@ -221,8 +221,8 @@ export default function DotdVotingAdminPage() {
               value={category}
               onChange={(e) => setCategory(e.target.value as Category)}
             >
-              <option value="F1">F1 — New Era</option>
-              <option value="F2">F2 — Era Antigua</option>
+              <option value="F1">F1</option>
+              <option value="F2">F2</option>
             </select>
           </div>
           <div className="admin-field">
@@ -316,7 +316,7 @@ export default function DotdVotingAdminPage() {
               <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
                 <strong>
                   {race ? `${race.month_label} — ${race.date}` : "?"} ·{" "}
-                  {p.category === "F1" ? "F1 Moderna" : "F1 Clásica"}
+                  {p.category}
                 </strong>
                 <span
                   style={{

@@ -1,9 +1,20 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { dedupeLapTimes } from "@/lib/lap-times";
-import { CHAMPIONSHIP_MONTHS } from "@/lib/championship-months";
+import { monthLabelOf, monthsForSeason } from "@/lib/championship-months";
+import { matchDriver, parseTimes } from "@/lib/parse-times";
+import { invalidF1Reserves } from "@/lib/reserves";
+import {
+  categoryTitle,
+  seasonOfDate,
+  trackById,
+  trackIdOf,
+  TRACKS,
+  type TrackId,
+} from "@/lib/season";
 import {
   applyQualiToImported,
   guessQualiSessionId,
@@ -25,6 +36,7 @@ interface TeamOpt {
   category: "F1" | "F2";
   driver1_id: string | null;
   driver2_id: string | null;
+  season?: number;
 }
 interface KSession {
   sessionId: string;
@@ -41,6 +53,8 @@ interface ImportedTime {
   category: "F1" | "F2";
   /** Starting grid position from the qualifying session (editable later). */
   gridPosition: number | null;
+  /** Typed or pasted by the admin: not a Karteando name to remember. */
+  manual?: boolean;
 }
 interface ResultDraft {
   driverId: string;
@@ -62,13 +76,15 @@ export default function RaceDayPage() {
   const supabase = useMemo(() => createClient(), []);
 
   const [drivers, setDrivers] = useState<DriverOpt[]>([]);
-  const [teams, setTeams] = useState<TeamOpt[]>([]);
+  const [allTeams, setAllTeams] = useState<TeamOpt[]>([]);
 
   const [step, setStep] = useState(0);
   const [publishedRaceId, setPublishedRaceId] = useState<string | null>(null);
   const [date, setDate] = useState("");
   const [monthLabel, setMonthLabel] = useState("");
   const [isOfficial, setIsOfficial] = useState(true);
+  const [track, setTrack] = useState<TrackId>("speedpark");
+  const [pasted, setPasted] = useState("");
 
   const [sessions, setSessions] = useState<KSession[]>([]);
   const [imported, setImported] = useState<ImportedTime[]>([]);
@@ -92,9 +108,17 @@ export default function RaceDayPage() {
         supabase.from("teams").select("*").eq("active", true),
       ]);
       setDrivers((d.data as DriverOpt[]) ?? []);
-      setTeams((t.data as TeamOpt[]) ?? []);
+      setAllTeams((t.data as TeamOpt[]) ?? []);
     })();
   }, [supabase]);
+
+  const season = date ? seasonOfDate(date) : "2027";
+  const venue = trackById(track);
+  const closing = !venue.ranked;
+  const teams = useMemo(
+    () => allTeams.filter((t) => String(t.season ?? 2026) === season),
+    [allTeams, season]
+  );
 
   const officialIds = useMemo(() => {
     const m: Record<"F1" | "F2", Set<string>> = { F1: new Set(), F2: new Set() };
@@ -313,6 +337,78 @@ export default function RaceDayPage() {
     ]);
   }
 
+  /** Fills the table with every seat of the category, in team order. */
+  function addSeats(category: "F1" | "F2") {
+    setResults((rs) => {
+      const present = new Set(
+        rs.filter((r) => r.category === category).map((r) => r.driverId)
+      );
+      let position = rs.filter((r) => r.category === category).length;
+      const seats = teams
+        .filter((t) => t.category === category)
+        .sort((a, b) => a.name.localeCompare(b.name, "es", { numeric: true }))
+        .flatMap((t) =>
+          [t.driver1_id, t.driver2_id]
+            .filter((id): id is string => id != null && !present.has(id))
+            .map((id) => ({ driverId: id, teamId: t.id }))
+        );
+      return [
+        ...rs,
+        ...seats.map((seat) => ({
+          driverId: seat.driverId,
+          category,
+          position: ++position,
+          bestTime: null,
+          isReserve: false,
+          replacedTeamId: null,
+          isDnf: false,
+          teamId: seat.teamId,
+          gridPosition: null,
+        })),
+      ];
+    });
+  }
+
+  /** Pasted list in finishing order, for venues that are not on Karteando. */
+  function addPasted() {
+    const parsed = parseTimes(pasted);
+    if (parsed.length === 0) return;
+    setImported((prev) => {
+      const others = prev.filter((t) => t.category !== importCat);
+      return [
+        ...others,
+        ...parsed.map((p, i) => ({
+          webName: p.name,
+          bestTime: p.time,
+          position: i + 1,
+          driverId: matchDriver(p.name, drivers)?.id ?? null,
+          category: importCat,
+          gridPosition: null,
+          manual: true,
+        })),
+      ];
+    });
+    setPasted("");
+    const unknown = parsed.filter((p) => !matchDriver(p.name, drivers)).length;
+    setMsg({
+      kind: "ok",
+      text: `${parsed.length} pilotos agregados a ${importCat}.${
+        unknown > 0 ? ` ${unknown} sin asignar: elígelos en la tabla.` : ""
+      }`,
+    });
+  }
+
+  /** Teams a reserve may cover. In 2027 an F1 seat only goes to its F2 pair. */
+  function coverableTeams(r: ResultDraft): TeamOpt[] {
+    return teams.filter(
+      (t) =>
+        t.category === r.category &&
+        (!r.driverId ||
+          invalidF1Reserves(date, [{ ...r, isReserve: true, replacedTeamId: t.id }], teams)
+            .length === 0)
+    );
+  }
+
   function patchResult(idx: number, patch: Partial<ResultDraft>) {
     setResults((rs) => rs.map((r, i) => (i === idx ? { ...r, ...patch } : r)));
   }
@@ -322,7 +418,7 @@ export default function RaceDayPage() {
     setMsg(null);
     try {
       const newMappings = imported
-        .filter((t) => t.driverId)
+        .filter((t) => t.driverId && !t.manual)
         .map((t) => ({ webName: t.webName, driverId: t.driverId! }));
       const dotd = [
         dotdF1.driverId
@@ -364,8 +460,9 @@ export default function RaceDayPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           date,
+          track,
           monthLabel,
-          isOfficial,
+          isOfficial: isOfficial && !closing,
           results: finalResults,
           dotd,
           lapTimes,
@@ -410,9 +507,34 @@ export default function RaceDayPage() {
               type="date"
               className="admin-input"
               value={date}
-              onChange={(e) => setDate(e.target.value)}
+              onChange={(e) => {
+                const next = e.target.value;
+                setDate(next);
+                if (!next) return;
+                setMonthLabel(monthLabelOf(next));
+                if (seasonOfDate(next) === "2026") setTrack("speedpark");
+              }}
             />
           </div>
+          {season === "2027" && (
+            <div className="admin-field">
+              <label>Pista</label>
+              <select
+                className="admin-select"
+                value={track}
+                onChange={(e) => {
+                  setTrack(trackIdOf(e.target.value));
+                  setSessions([]);
+                }}
+              >
+                {TRACKS.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
           <div className="admin-field">
             <label>Mes del campeonato</label>
             <select
@@ -421,21 +543,33 @@ export default function RaceDayPage() {
               onChange={(e) => setMonthLabel(e.target.value)}
             >
               <option value="">— Selecciona —</option>
-              {CHAMPIONSHIP_MONTHS.map((m) => (
+              {monthsForSeason(season).map((m) => (
                 <option key={m} value={m}>{m}</option>
               ))}
             </select>
           </div>
-          <div className="admin-field">
-            <label>
-              <input
-                type="checkbox"
-                checked={isOfficial}
-                onChange={(e) => setIsOfficial(e.target.checked)}
-              />{" "}
-              Fecha oficial del campeonato (cuenta para standings)
-            </label>
-          </div>
+          {closing ? (
+            <p className="admin-hint">
+              {venue.name} cierra el año: se guardan los resultados, pero no suma puntos.
+            </p>
+          ) : (
+            <div className="admin-field">
+              <label>
+                <input
+                  type="checkbox"
+                  checked={isOfficial}
+                  onChange={(e) => setIsOfficial(e.target.checked)}
+                />{" "}
+                Fecha oficial del campeonato (cuenta para standings)
+              </label>
+            </div>
+          )}
+          {season === "2027" && (
+            <p className="admin-hint">
+              ¿Es una fecha de pretemporada? Carga los tiempos en{" "}
+              <Link href="/admin/practice">Tiempos por Pista</Link>.
+            </p>
+          )}
           <button
             className="admin-btn"
             disabled={!date || !monthLabel}
@@ -448,13 +582,15 @@ export default function RaceDayPage() {
 
       {step === 1 && (
         <div className="admin-card">
-          <h2>2 · Importar tiempos desde Karteando</h2>
-          <button className="admin-btn secondary" disabled={loading || !date} onClick={loadSessions}>
-            {loading ? "Cargando…" : `Buscar sesiones del ${date}`}
-          </button>
-          {sessions.length > 0 && (
+          <h2>2 · Tiempos de {venue.name}</h2>
+          {venue.karteando && (
+            <button className="admin-btn secondary" disabled={loading || !date} onClick={loadSessions}>
+              {loading ? "Cargando…" : `Buscar sesiones del ${date}`}
+            </button>
+          )}
+          {(sessions.length > 0 || !venue.karteando) && (
             <div className="admin-field" style={{ marginTop: 16 }}>
-              <label>Categoría del heat que vas a importar</label>
+              <label>Categoría que vas a cargar</label>
               <div style={{ display: "flex", gap: 8 }}>
                 {(["F1", "F2"] as const).map((c) => (
                   <button
@@ -463,11 +599,38 @@ export default function RaceDayPage() {
                     className={`admin-btn ${importCat === c ? "" : "secondary"}`}
                     onClick={() => setImportCat(c)}
                   >
-                    {c === "F1" ? "🏎 New Era — F1" : "🏁 Era Antigua — F2"}
+                    {categoryTitle(c, season)}
                   </button>
                 ))}
               </div>
             </div>
+          )}
+          {!venue.karteando && (
+            <>
+              <div className="admin-field">
+                <label htmlFor="paste-race">
+                  Resultado de {importCat} en orden de llegada, un piloto por línea
+                </label>
+                <textarea
+                  id="paste-race"
+                  className="admin-input"
+                  rows={6}
+                  placeholder={"JAVIER 38.512\nJUAN CAMPOS 38.740"}
+                  value={pasted}
+                  onChange={(e) => setPasted(e.target.value)}
+                />
+              </div>
+              <button
+                className="admin-btn secondary"
+                disabled={!pasted.trim()}
+                onClick={addPasted}
+              >
+                Pasar a la tabla de {importCat}
+              </button>
+              <p className="admin-hint">
+                También puedes seguir sin tiempos y ordenar a los pilotos en el próximo paso.
+              </p>
+            </>
           )}
           {sessions.length > 0 && (
             <div className="admin-field" style={{ marginTop: 16 }}>
@@ -525,14 +688,14 @@ export default function RaceDayPage() {
 
           {imported.length > 0 && (
             <>
-              <h2 style={{ marginTop: 24 }}>Tiempos importados — confirma nombres y categoría</h2>
+              <h2 style={{ marginTop: 24 }}>Confirma nombres y categoría</h2>
               <table className="admin-table">
                 <thead>
-                  <tr><th>Nombre web</th><th>Mejor vuelta</th><th>Grilla</th><th>Piloto GKD</th><th>Categoría</th></tr>
+                  <tr><th>Nombre</th><th>Mejor vuelta</th><th>Grilla</th><th>Piloto GKD</th><th>Categoría</th></tr>
                 </thead>
                 <tbody>
                   {imported.map((t, i) => (
-                    <tr key={t.webName}>
+                    <tr key={`${t.category}-${t.webName}`}>
                       <td>{t.webName}</td>
                       <td>{t.bestTime?.toFixed(3) ?? "—"}</td>
                       <td>{t.gridPosition ?? "—"}</td>
@@ -606,7 +769,7 @@ export default function RaceDayPage() {
           {(["F1", "F2"] as const).map((cat) => (
             <div key={cat} style={{ marginBottom: 24 }}>
               <h2 style={{ color: "var(--gold)" }}>
-                {cat === "F1" ? "🏎 New Era — F1" : "🏁 Era Antigua — F2"}
+                {categoryTitle(cat, season)}
               </h2>
               <table className="admin-table">
                 <thead>
@@ -697,13 +860,11 @@ export default function RaceDayPage() {
                               }
                             >
                               <option value="">— Equipo —</option>
-                              {teams
-                                .filter((t) => t.category === cat)
-                                .map((t) => (
+                              {coverableTeams(r).map((t) => (
                                   <option key={t.id} value={t.id}>
                                     {t.name} ({t.escuderia})
                                   </option>
-                                ))}
+                              ))}
                             </select>
                           )}
                         </td>
@@ -726,6 +887,13 @@ export default function RaceDayPage() {
                 onClick={() => addResultRow(cat)}
               >
                 + Agregar piloto {cat}
+              </button>{" "}
+              <button
+                className="admin-btn secondary"
+                style={{ marginTop: 8 }}
+                onClick={() => addSeats(cat)}
+              >
+                Agregar titulares {cat}
               </button>
             </div>
           ))}
@@ -740,8 +908,8 @@ export default function RaceDayPage() {
         <div className="admin-card">
           <h2>4 · Driver of the Day</h2>
           {([
-            ["F1 Moderna", dotdF1, setDotdF1],
-            ["F1 Clásica", dotdF2, setDotdF2],
+            [categoryTitle("F1", season), dotdF1, setDotdF1],
+            [categoryTitle("F2", season), dotdF2, setDotdF2],
           ] as const).map(([label, value, setter]) => (
             <div key={label} style={{ marginBottom: 16 }}>
               <div className="admin-field">

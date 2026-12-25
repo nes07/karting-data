@@ -1,13 +1,19 @@
-import type { Metadata } from "next";
 import { DotdSection } from "@/components/Sections";
 import { getSiteData } from "@/lib/get-site";
+import { seasonMetadata } from "@/lib/page-season";
+import { seasonFromParam } from "@/lib/season";
 
-export const metadata: Metadata = {
-  title: "Driver of the Day | GKD Championship 2026",
-  description: "Driver of the Day por fecha del Campeonato GKD",
-};
+export const generateMetadata = seasonMetadata(
+  "Driver of the Day",
+  "Driver of the Day por fecha del Campeonato GKD"
+);
 
-export default async function DotdPage() {
-  const site = await getSiteData();
+interface Props {
+  searchParams: Promise<{ temporada?: string }>;
+}
+
+export default async function DotdPage({ searchParams }: Props) {
+  const season = seasonFromParam((await searchParams).temporada);
+  const site = await getSiteData(season);
   return <DotdSection entries={site.dotd} />;
 }

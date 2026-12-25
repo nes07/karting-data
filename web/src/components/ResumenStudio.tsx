@@ -136,7 +136,7 @@ function header(
   ctx.restore();
 }
 
-function footer(ctx: CanvasRenderingContext2D, alpha: number) {
+function footer(ctx: CanvasRenderingContext2D, alpha: number, year: string) {
   ctx.save();
   ctx.globalAlpha = alpha * 0.9;
   ctx.fillStyle = C.gray;
@@ -145,7 +145,7 @@ function footer(ctx: CanvasRenderingContext2D, alpha: number) {
   ctx.fillText("GKD CHAMPIONSHIP", 64, H - 48);
   ctx.textAlign = "right";
   ctx.fillStyle = C.red;
-  ctx.fillText("#NEWERA2026", W - 64, H - 48);
+  ctx.fillText(`#NEWERA${year}`, W - 64, H - 48);
   ctx.restore();
 }
 
@@ -246,7 +246,7 @@ function drawScene(
     ctx.font = "500 28px Inter, sans-serif";
     ctx.fillText(`${payload.monthLabel.toUpperCase()}  ·  ${shortDate(payload.date)}`, W / 2, 720);
     ctx.restore();
-    footer(ctx, a);
+    footer(ctx, a, payload.date.slice(0, 4));
     return;
   }
 
@@ -268,7 +268,7 @@ function drawScene(
     const g = w.gained != null ? `  ·  ${formatPositionsGained(w.gained)} POS` : "";
     ctx.fillText(`${fmtTime(w.time)}${g}`, W / 2, 760);
     ctx.restore();
-    footer(ctx, a);
+    footer(ctx, a, payload.date.slice(0, 4));
     return;
   }
 
@@ -299,7 +299,7 @@ function drawScene(
       ctx.fillText(`P${s.r.pos}`, s.x + s.size / 2, s.y + s.size + 112);
     }
     ctx.restore();
-    footer(ctx, a);
+    footer(ctx, a, payload.date.slice(0, 4));
     return;
   }
 
@@ -319,7 +319,7 @@ function drawScene(
       p,
       a
     );
-    footer(ctx, a);
+    footer(ctx, a, payload.date.slice(0, 4));
     return;
   }
 
@@ -338,7 +338,7 @@ function drawScene(
     ctx.font = "700 28px Microgramma, sans-serif";
     ctx.fillText(cat, W / 2, 730);
     ctx.restore();
-    footer(ctx, a);
+    footer(ctx, a, payload.date.slice(0, 4));
     return;
   }
 
@@ -364,7 +364,7 @@ function drawScene(
       p,
       a
     );
-    footer(ctx, a);
+    footer(ctx, a, payload.date.slice(0, 4));
     return;
   }
 
@@ -376,9 +376,9 @@ function drawScene(
   ctx.fillText("GKD", W / 2, 600);
   ctx.fillStyle = C.red;
   ctx.font = "700 28px Microgramma, sans-serif";
-  ctx.fillText("NEW ERA 2026", W / 2, 670);
+  ctx.fillText(`NEW ERA ${payload.date.slice(0, 4)}`, W / 2, 670);
   ctx.restore();
-  footer(ctx, a);
+  footer(ctx, a, payload.date.slice(0, 4));
 }
 
 function pickMime(): string {

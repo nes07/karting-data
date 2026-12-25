@@ -2,6 +2,7 @@ import { ImageResponse } from "next/og";
 import { NextResponse } from "next/server";
 import { loadSiteData } from "@/lib/data";
 import { buildRoundShare, SHARE_SIZES } from "@/lib/share/data";
+import { seasonOfDate } from "@/lib/season";
 import { loadShareFonts } from "@/lib/share/fonts";
 import { RoundImage } from "@/lib/share/layouts";
 import {
@@ -25,7 +26,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Falta date" }, { status: 400 });
   }
 
-  const [site, fonts] = await Promise.all([loadSiteData(), loadShareFonts()]);
+  const [site, fonts] = await Promise.all([loadSiteData(seasonOfDate(date)), loadShareFonts()]);
 
   const driverPhotos = Object.fromEntries(
     site.data.drivers.filter((d) => d.photoUrl).map((d) => [d.alias, d.photoUrl!])
@@ -48,7 +49,7 @@ export async function GET(request: Request) {
   }
 
   const { width, height } = SHARE_SIZES[format];
-  return new ImageResponse(<RoundImage round={round} format={format} />, {
+  return new ImageResponse(<RoundImage round={round} format={format} season={site.season} />, {
     width,
     height,
     fonts,

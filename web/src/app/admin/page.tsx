@@ -4,12 +4,22 @@ const CARDS = [
   {
     href: "/admin/race-day",
     title: "🏁 Fecha de Carrera",
-    desc: "Flujo completo del día de carrera: importar tiempos de Karteando, posiciones, suplentes y DOTD. Reemplaza todos los scripts.",
+    desc: "Flujo completo del día de carrera: pista, tiempos, posiciones, suplentes y DOTD.",
+  },
+  {
+    href: "/admin/practice",
+    title: "⏱ Tiempos por Pista",
+    desc: "Carga los tiempos de Speedpark, Km42 o Pirque. Actualiza al instante la pretemporada y la vuelta rápida.",
+  },
+  {
+    href: "/admin/clasificatoria",
+    title: "🎟 Clasificatoria 2027",
+    desc: "Revisa quién entra a F1 y F2, arma las ocho escuderías y cierra la pretemporada.",
   },
   {
     href: "/admin/races",
     title: "📋 Carreras",
-    desc: "Edita o elimina fechas ya publicadas: posiciones, suplentes y DOTD.",
+    desc: "Calendario por temporada y pista. Edita o elimina fechas ya publicadas.",
   },
   {
     href: "/admin/debrief",
@@ -30,11 +40,6 @@ const CARDS = [
     href: "/admin/penalties",
     title: "⚑ Penalizaciones",
     desc: "Aplica o elimina penalizaciones post-carrera (Art. 23–24). Se descuentan al piloto y a su equipo.",
-  },
-  {
-    href: "/admin/practice",
-    title: "⏱ Tiempos de Práctica",
-    desc: "Importa tiempos de fechas NO oficiales (solo alimentan Vuelta Rápida).",
   },
   {
     href: "/admin/drivers",

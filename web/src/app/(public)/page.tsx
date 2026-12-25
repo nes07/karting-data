@@ -1,13 +1,18 @@
-import type { Metadata } from "next";
 import { HomeDashboard } from "@/components/HomeDashboard";
 import { getSiteData } from "@/lib/get-site";
+import { seasonMetadata } from "@/lib/page-season";
+import { seasonFromParam } from "@/lib/season";
 
-export const metadata: Metadata = {
-  title: "GKD Championship 2026",
-  description: "Dashboard del Campeonato GKD — standings, resultados, pilotos y más",
-};
+export const generateMetadata = seasonMetadata(
+  null,
+  "Campeonato GKD — standings, tiempos por pista, escuderías y resultados"
+);
 
-export default async function HomePage() {
-  const site = await getSiteData();
-  return <HomeDashboard site={site} />;
+interface Props {
+  searchParams: Promise<{ temporada?: string }>;
+}
+
+export default async function HomePage({ searchParams }: Props) {
+  const season = seasonFromParam((await searchParams).temporada);
+  return <HomeDashboard site={await getSiteData(season)} />;
 }

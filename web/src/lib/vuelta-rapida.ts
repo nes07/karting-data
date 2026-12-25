@@ -1,5 +1,19 @@
+import { seasonOfDate, type SeasonView, type TrackId } from "@/lib/season";
+
 /** Sessions before this date ran on the old track layout — excluded from VR. */
 export const TRACK_RESET_DATE = "2026-05-10";
+
+/** Laps that feed one ranking: a season at one venue, never mixed. */
+export function lapsFor<T extends { session_date: string; track?: TrackId }>(
+  laps: T[],
+  season: SeasonView,
+  track: TrackId
+): T[] {
+  return laps.filter(
+    (l) =>
+      (l.track ?? "speedpark") === track && seasonOfDate(l.session_date) === season
+  );
+}
 
 export interface VueltaRapidaRow {
   rank: number;
@@ -13,6 +27,7 @@ export interface LapTimeInput {
   driver_id: string;
   session_date: string;
   best_time: number;
+  track?: TrackId;
 }
 
 export function computeVueltaRapida(

@@ -1,5 +1,7 @@
 import { createClient as createSupabase } from "@supabase/supabase-js";
 import { loadLapTimes, loadSiteData } from "@/lib/data";
+import { seasonOfDate } from "@/lib/season";
+import { lapsFor } from "@/lib/vuelta-rapida";
 import { buildDebriefFacts } from "./facts";
 import type { DebriefArticle, DebriefFacts } from "./types";
 
@@ -33,8 +35,23 @@ export interface PublishedDebrief {
 }
 
 export async function factsForRace(raceId: string): Promise<DebriefFacts | null> {
-  const [site, laps] = await Promise.all([loadSiteData(), loadLapTimes()]);
-  return buildDebriefFacts(site.data, raceId, laps);
+  const { data: race } = await anon()
+    .from("races")
+    .select("date")
+    .eq("id", raceId)
+    .maybeSingle();
+  if (!race) return null;
+  const season = seasonOfDate(race.date);
+  const [site, laps] = await Promise.all([loadSiteData(season), loadLapTimes()]);
+  // Vuelta Rápida moves are measured on the track of that round.
+  const track = site.data.races.find((r) => r.id === raceId)?.track ?? "speedpark";
+  return buildDebriefFacts(site.data, raceId, lapsFor(laps, season, track));
+}
+
+/** Rounds with results across both seasons, for the admin selectors. */
+export async function allRacesWithResults() {
+  const sites = await Promise.all([loadSiteData("2026"), loadSiteData("2027")]);
+  return sites.flatMap((site) => officialRacesWithResults(site.data));
 }
 
 export function officialRacesWithResults(

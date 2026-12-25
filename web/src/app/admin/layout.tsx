@@ -6,11 +6,12 @@ import "./admin.css";
 const NAV = [
   ["/admin", "Inicio"],
   ["/admin/race-day", "Fecha de Carrera"],
+  ["/admin/practice", "Tiempos por Pista"],
+  ["/admin/clasificatoria", "Clasificatoria"],
   ["/admin/races", "Carreras"],
   ["/admin/debrief", "Debrief"],
   ["/admin/resumen", "Resumen"],
   ["/admin/dotd", "Votación DOTD"],
-  ["/admin/practice", "Tiempos de Práctica"],
   ["/admin/drivers", "Pilotos"],
   ["/admin/teams", "Equipos"],
   ["/admin/media", "Media"],

@@ -8,6 +8,8 @@ import type {
   TeamStandingRow,
 } from "@/lib/scoring/types";
 import { positionPoints } from "@/lib/scoring/engine";
+import type { PreseasonRow } from "@/lib/preseason";
+import { trackById, withSeason, type SeasonView } from "@/lib/season";
 import { ConstructorBadge, PilotPlaceholder, RankBadge } from "./Badges";
 import {
   fmtGap,
@@ -27,7 +29,7 @@ function VariationBadge({ v }: { v: number | null }) {
   return <span className="vr-neutral">↔</span>;
 }
 
-interface RankingRow {
+export interface RankingRow {
   rank: number;
   label: string;
   pts: string;
@@ -48,7 +50,7 @@ function PodiumAvatar({ row }: { row: RankingRow }) {
         <img
           src={row.photo}
           alt={row.label}
-          style={row.isLogo ? { objectFit: "contain", padding: 6 } : undefined}
+          style={row.isLogo ? { objectFit: "contain", padding: 6, background: "#f4f4f5" } : undefined}
         />
       ) : (
         <div
@@ -73,6 +75,9 @@ export function RankingCard({
   href,
   ctaLabel = "Ver standings",
   rows,
+  unit = "pts",
+  empty,
+  wide = false,
 }: {
   tag?: string;
   /** Optional big figure on the left (e.g. round number "R5"). */
@@ -82,16 +87,22 @@ export function RankingCard({
   href: string;
   ctaLabel?: string;
   rows: RankingRow[];
+  /** Suffix of the value column; empty for lap times. */
+  unit?: string;
+  /** Message when there is nothing to rank yet; without it the card hides. */
+  empty?: string;
+  /** Spans the whole grid row. */
+  wide?: boolean;
 }) {
-  if (rows.length === 0) return null;
-  const accent = accentOf(rows[0].escuderia);
+  if (rows.length === 0 && !empty) return null;
+  const accent = accentOf(rows[0]?.escuderia ?? null);
   // Podium order: P2 · P1 (center, elevated) · P3.
   const podium = [rows[1], rows[0], rows[2]].filter(
     (r): r is RankingRow => r != null
   );
   return (
     <div
-      className="ranking-card"
+      className={`ranking-card${wide ? " ranking-card-wide" : ""}`}
       style={{ ["--rc-accent"]: accent } as React.CSSProperties}
     >
       <div className="ranking-card-head">
@@ -103,16 +114,19 @@ export function RankingCard({
         </div>
         <div className="ranking-card-podium">
           {podium.map((r) => (
-            <PodiumAvatar key={r.rank} row={r} />
+            <PodiumAvatar key={r.label} row={r} />
           ))}
         </div>
       </div>
+      {rows.length === 0 && <p className="ranking-card-empty">{empty}</p>}
       <ul className="ranking-card-list">
         {rows.slice(0, 3).map((r) => (
-          <li key={r.rank} className={rowClass(r.rank)}>
+          <li key={r.label} className={rowClass(r.rank)}>
             <RankBadge rank={r.rank} />
             <span className="ranking-card-name">{r.label}</span>
-            <span className="ranking-card-pts">{r.pts} pts</span>
+            <span className="ranking-card-pts">{r.pts}
+              {unit && ` ${unit}`}
+            </span>
           </li>
         ))}
       </ul>
@@ -137,7 +151,7 @@ export function driversToRankingRows(
 }
 
 export function teamsToRankingRows(
-  rows: TeamStandingRow[],
+  rows: Array<Pick<TeamStandingRow, "rank" | "escuderia" | "totalPoints">>,
   teamPhotos: Record<string, string>
 ): RankingRow[] {
   return rows.slice(0, 3).map((r) => {
@@ -152,6 +166,33 @@ export function teamsToRankingRows(
       isLogo: photo == null && logo != null,
     };
   });
+}
+
+export function lapsToRankingRows(
+  rows: VueltaRapidaRow[],
+  photos: Record<string, string>,
+  info: Record<string, VrHomeInfo>
+): RankingRow[] {
+  return rows.slice(0, 3).map((r) => ({
+    rank: r.rank,
+    label: r.alias,
+    pts: fmtTime(r.time),
+    escuderia: info[r.alias]?.escuderia ?? null,
+    photo: photos[r.alias] ?? null,
+  }));
+}
+
+export function preseasonToRankingRows(
+  rows: PreseasonRow[],
+  photos: Record<string, string>
+): RankingRow[] {
+  return rows.slice(0, 3).map((r) => ({
+    rank: r.rank,
+    label: r.alias,
+    pts: fmtPts(r.total),
+    escuderia: null,
+    photo: photos[r.alias] ?? null,
+  }));
 }
 
 export interface LastRaceCardData {
@@ -214,7 +255,13 @@ export function buildLastRace(
 
   return {
     label: `Carrera ${cat}`,
-    meta: `${race.monthLabel} · ${formatShortDate(race.date)}`,
+    meta: [
+      race.monthLabel,
+      site.season === "2026" ? null : trackById(race.track ?? "speedpark").short,
+      formatShortDate(race.date),
+    ]
+      .filter(Boolean)
+      .join(" · "),
     big: roundNumber > 0 ? `R${roundNumber}` : "R1",
     rows,
   };
@@ -223,9 +270,11 @@ export function buildLastRace(
 export function PilotsPromo({
   drivers,
   photos,
+  season,
 }: {
-  drivers: DriverStandingRow[];
+  drivers: Array<{ alias: string }>;
   photos: Record<string, string>;
+  season: SeasonView;
 }) {
   const top = drivers.slice(0, 3);
   return (
@@ -238,7 +287,7 @@ export function PilotsPromo({
           Conoce a todos los pilotos del GKD Championship: fotos, escuderías y
           posiciones en vivo.
         </p>
-        <Link href="/pilotos" className="ranking-card-cta pilots-promo-cta">
+        <Link href={withSeason("/pilotos", season)} className="ranking-card-cta pilots-promo-cta">
           Ir a la página <span aria-hidden>→</span>
         </Link>
       </div>

@@ -34,28 +34,28 @@ export const CATEGORY_LABELS = {
   F2: "Era Antigua — F1 Clásica",
 } as const;
 
-// Local constructor logo files in /public/logos (not all escuderías have one).
-const LOGO_SLUGS: Record<string, string> = {
-  McLaren: "mclaren",
-  "Red Bull": "red-bull",
-  Mercedes: "mercedes",
-  Ferrari: "ferrari",
-  Williams: "williams",
-  "Aston Martin": "aston-martin",
-  Alpine: "alpine",
-  Haas: "haas",
-  "Racing Bulls": "racing-bulls",
-  Audi: "audi",
-  Cadillac: "cadillac",
-  Lotus: "lotus",
-  Sauber: "sauber",
-  BMW: "bmw",
-  Renault: "renault",
-  Benetton: "benetton",
-  "Ferrari Classic": "ferrari",
+// Local constructor logo files in /public/logos (not all escuderías have one). Several are
+// dark, so they are always shown on a light plate.
+const LOGO_FILES: Record<string, string> = {
+  McLaren: "mclaren.png",
+  "Red Bull": "red-bull.png",
+  Mercedes: "mercedes.png",
+  Ferrari: "ferrari.png",
+  Williams: "williams.png",
+  "Aston Martin": "aston-martin.png",
+  Alpine: "alpine.png",
+  Haas: "haas.png",
+  "Racing Bulls": "racing-bulls.png",
+  Audi: "audi.svg",
+  Lotus: "lotus.png",
+  Sauber: "sauber.png",
+  BMW: "bmw.svg",
+  Renault: "renault.png",
+  Benetton: "benetton.png",
+  "Ferrari Classic": "ferrari.png",
 };
 
 export function teamLogoUrl(escuderia: string): string | null {
-  const slug = LOGO_SLUGS[escuderia];
-  return slug ? `/logos/${slug}.png` : null;
+  const file = LOGO_FILES[escuderia];
+  return file ? `/logos/${file}` : null;
 }

@@ -1,13 +1,19 @@
-import type { Metadata } from "next";
 import { MediaSection } from "@/components/Sections";
 import { getSiteData } from "@/lib/get-site";
+import { seasonMetadata } from "@/lib/page-season";
+import { seasonFromParam } from "@/lib/season";
 
-export const metadata: Metadata = {
-  title: "Media | GKD Championship 2026",
-  description: "Fotos y videos del Campeonato GKD 2026",
-};
+export const generateMetadata = seasonMetadata(
+  "Media",
+  "Fotos y videos del Campeonato GKD"
+);
 
-export default async function MediaPage() {
-  const site = await getSiteData();
+interface Props {
+  searchParams: Promise<{ temporada?: string }>;
+}
+
+export default async function MediaPage({ searchParams }: Props) {
+  const season = seasonFromParam((await searchParams).temporada);
+  const site = await getSiteData(season);
   return <MediaSection media={site.media} />;
 }

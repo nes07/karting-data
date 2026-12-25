@@ -1,4 +1,8 @@
+"use client";
+
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { seasonFromParam, withSeason } from "@/lib/season";
 
 const NAV_COLUMNS = [
   {
@@ -13,6 +17,7 @@ const NAV_COLUMNS = [
   {
     title: "Competición",
     links: [
+      { href: "/pretemporada", label: "Pretemporada" },
       { href: "/vuelta-rapida", label: "Vuelta Rápida" },
       { href: "/resultados", label: "Resultados" },
       { href: "/debrief", label: "Debrief" },
@@ -24,20 +29,23 @@ const NAV_COLUMNS = [
     title: "Comunidad",
     links: [
       { href: "/media", label: "Media" },
-      { href: "/trazado", label: "Trazado" },
+      { href: "/trazado", label: "Pistas" },
       { href: "/votar", label: "Votar" },
     ],
   },
 ] as const;
 
 export function PublicFooter() {
+  const searchParams = useSearchParams();
+  const season = seasonFromParam(searchParams.get("temporada"));
+
   return (
     <footer className="footer">
       <div className="container">
         <div className="footer-grid">
           <div className="footer-brand">
             <span className="footer-logo">GKD</span>
-            <span className="footer-era">New Era | 2026</span>
+            <span className="footer-era">New Era | {season}</span>
             <a
               className="footer-social"
               href="https://www.instagram.com/gkd.racing"
@@ -63,8 +71,13 @@ export function PublicFooter() {
           {NAV_COLUMNS.map((col) => (
             <div key={col.title} className="footer-col">
               <span className="footer-col-title">{col.title}</span>
-              {col.links.map((l) => (
-                <Link key={l.href} href={l.href}>
+              {col.links
+                .filter((l) => season === "2027" || l.href !== "/pretemporada")
+                .map((l) => (
+                <Link
+                  key={l.href}
+                  href={l.href === "/votar" ? l.href : withSeason(l.href, season)}
+                >
                   {l.label}
                 </Link>
               ))}
@@ -72,7 +85,7 @@ export function PublicFooter() {
           ))}
         </div>
         <p className="footer-copy">
-          © 2026 GKD Championship — Todos los derechos reservados.
+          © {season} GKD Championship — Todos los derechos reservados.
         </p>
       </div>
     </footer>

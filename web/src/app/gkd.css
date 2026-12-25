@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════
-   GKD Championship 2026 — Main Stylesheet
+   GKD Championship — Main Stylesheet
    Design: dark racing theme with red + gold GKD accents
    ═══════════════════════════════════════════════════════════════ */
 
@@ -1650,7 +1650,7 @@ button { cursor: pointer; border: none; background: none; }
    MULTI-PAGE LAYOUT
    ═══════════════════════════════════════════════════════════════ */
 .page-shell {
-  padding-top: calc(var(--nav-h) + 32px);
+  padding-top: 24px;
 }
 .page-shell .section-header {
   padding-top: 8px;
@@ -1664,7 +1664,7 @@ button { cursor: pointer; border: none; background: none; }
 }
 
 .campeonato-layout {
-  padding-top: var(--nav-h);
+  padding-top: 0;
 }
 
 .page-shell--toolbar.section {
@@ -1676,12 +1676,12 @@ button { cursor: pointer; border: none; background: none; }
 }
 
 .public-body > .section:first-child:not(.hero):not(.page-shell) {
-  padding-top: calc(var(--nav-h) + 48px);
+  padding-top: 32px;
 }
 
 .hero-compact {
   min-height: auto;
-  padding: calc(var(--nav-h) + 48px) 24px 48px;
+  padding: 28px 24px 48px;
 }
 .hero-compact .hero-title { font-size: clamp(2.2rem, 8vw, 3.5rem); }
 .hero-compact .countdown { margin-top: 24px; }
@@ -2767,4 +2767,298 @@ button { cursor: pointer; border: none; background: none; }
 textarea.admin-input {
   min-height: 96px;
   resize: vertical;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   TEMPORADA 2027 — selector, pretemporada, pistas y escuderías
+   ═══════════════════════════════════════════════════════════════ */
+.season-switch {
+  display: flex;
+  justify-content: center;
+  padding: calc(var(--nav-h) + 14px) 16px 0;
+}
+.season-switch nav,
+.track-tabs {
+  display: inline-flex;
+  gap: 2px;
+  padding: 4px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+.season-switch a,
+.track-tabs a {
+  padding: 8px 20px;
+  border-radius: 999px;
+  font-family: var(--font-head);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--gray);
+  transition: color 0.2s, background 0.2s;
+}
+.season-switch a:hover,
+.track-tabs a:hover { color: var(--white); }
+.season-switch a.on,
+.track-tabs a.on { color: #000; background: var(--gold); }
+.season-switch a:focus-visible,
+.track-tabs a:focus-visible,
+.champ-nav-link:focus-visible,
+.champ-cat-btn:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 2px; }
+
+.track-tabs { display: flex; width: fit-content; margin: 0 auto 28px; }
+
+.season-empty {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-card);
+  padding: 28px 24px;
+  color: var(--gray-light);
+  text-align: center;
+}
+.season-empty a,
+.season-notice a,
+.season-foot a { color: var(--gold-light); text-decoration: underline; text-underline-offset: 3px; }
+.season-notice {
+  margin-bottom: 24px;
+  padding: 14px 18px;
+  border: 1px solid rgba(201, 168, 76, 0.35);
+  border-radius: 12px;
+  background: var(--gold-row);
+}
+.season-foot { margin-top: 24px; color: var(--gray); font-size: 0.9rem; }
+.season-subtitle {
+  margin: 48px 0 18px;
+  font-family: var(--font-head);
+  font-size: 1.05rem;
+  letter-spacing: 0.05em;
+}
+
+.round-track {
+  display: block;
+  font-size: 0.56rem;
+  letter-spacing: 0.04em;
+  color: var(--gold);
+}
+
+/* Home */
+.ranking-card-wide { grid-column: 1 / -1; }
+.ranking-grid-3 { grid-template-columns: repeat(3, 1fr); }
+.ranking-card-empty {
+  margin: 0 0 16px;
+  color: var(--gray);
+  font-size: 0.88rem;
+}
+.ranking-card-empty + .ranking-card-list { display: none; }
+.home-section-note { margin-top: 4px; color: var(--gray); font-size: 0.88rem; }
+
+.avatar {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  object-fit: cover;
+  font-family: var(--font-head);
+  color: var(--white);
+  background: var(--bg-card-2);
+}
+.avatar-open { width: 30px; height: 30px; border: 1px dashed var(--gray); background: none; }
+
+/* Calendario de pretemporada: una columna por pista */
+.preseason-calendar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 32px;
+}
+.preseason-track {
+  padding: 16px 18px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.preseason-track header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.preseason-track h3 { font-family: var(--font-head); font-size: 0.86rem; letter-spacing: 0.04em; }
+.preseason-track header span { color: var(--gray); font-size: 0.76rem; }
+.preseason-track ol { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.preseason-track li {
+  padding: 8px 4px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  text-align: center;
+  line-height: 1.3;
+}
+.preseason-track li b { display: block; font-size: 0.82rem; font-weight: 600; white-space: nowrap; }
+.preseason-track li span { font-size: 0.66rem; color: var(--gray); }
+.preseason-track li[data-kind="done"] { background: rgba(74, 222, 128, 0.07); border-color: rgba(74, 222, 128, 0.35); }
+.preseason-track li[data-kind="done"] span { color: #4ade80; }
+.preseason-track li[data-kind="next"] { background: var(--gold-row); border-color: var(--gold); }
+.preseason-track li[data-kind="next"] span { color: var(--gold-light); }
+.preseason-track li[data-kind="missing"] span { color: #f87171; }
+
+/* Ranking de pretemporada */
+.preseason-table { min-width: 720px; }
+.pre-pilot { display: inline-flex; align-items: center; gap: 10px; }
+.pre-cell { display: inline-flex; flex-direction: column; line-height: 1.35; }
+.pre-cell b { font-family: var(--font-head); font-size: 0.85rem; font-weight: 600; color: var(--gold-light); }
+.pre-cell b.best { color: #c084fc; }
+.pre-cell span { font-size: 0.72rem; color: var(--gray); }
+.pre-none { color: var(--gray); }
+.pre-status { font-size: 0.76rem; color: var(--gray-light); }
+.pre-status.ok { color: #4ade80; }
+.pre-status.warn { color: #fbbf24; }
+.standings-table tr.pre-out td { opacity: 0.72; }
+.standings-table tr.pre-divider td {
+  padding: 8px 14px;
+  background: rgba(232, 25, 44, 0.09);
+  color: var(--gray-light);
+  font-size: 0.76rem;
+}
+.rules-box {
+  margin-top: 40px;
+  padding: 24px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.rules-box h2 { font-family: var(--font-head); font-size: 1rem; margin-bottom: 12px; }
+.rules-box ul { padding-left: 18px; display: grid; gap: 8px; max-width: 75ch; color: var(--gray-light); font-size: 0.92rem; }
+.rules-box li::marker { color: var(--gold); }
+
+/* Escuderías de cuatro */
+.squads-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 16px;
+}
+.squad-card {
+  --squad: var(--gold);
+  padding: 18px 16px;
+  background:
+    radial-gradient(ellipse 90% 60% at 100% 0%, color-mix(in srgb, var(--squad) 20%, transparent), transparent 70%),
+    var(--bg-card);
+  border: 1px solid color-mix(in srgb, var(--squad) 38%, transparent);
+  border-radius: 14px;
+}
+.squad-card header { display: flex; align-items: center; gap: 12px; min-height: 40px; margin-bottom: 14px; }
+.squad-card header img { width: 60px; height: 40px; padding: 5px; object-fit: contain; background: #f4f4f5; border-radius: 8px; }
+.squad-card h3 { font-family: var(--font-head); font-size: 0.98rem; letter-spacing: 0.04em; }
+.squad-pairs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.squad-pair { min-width: 0; }
+.squad-pair > b { font-size: 0.92rem; font-weight: 600; }
+.squad-pair-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  color: var(--gray);
+  font-size: 0.74rem;
+  white-space: nowrap;
+}
+.squad-seat { display: flex; align-items: center; gap: 7px; margin-bottom: 8px; min-width: 0; }
+.squad-seat > span:last-child {
+  min-width: 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: break-word;
+}
+.squad-seat.open > span:last-child { color: var(--gray); font-weight: 400; }
+
+/* Pistas */
+.tracks-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.track-card { overflow: hidden; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; }
+.track-card img,
+.track-card-fallback { width: 100%; height: 160px; object-fit: cover; }
+.track-card-fallback {
+  display: flex;
+  align-items: flex-end;
+  padding: 16px;
+  font-family: var(--font-head);
+  font-size: 1.3rem;
+  background: linear-gradient(135deg, rgba(201, 168, 76, 0.28), var(--bg-card));
+}
+.track-card-body { padding: 14px 16px 18px; }
+.track-card-role { color: var(--gold); font-size: 0.76rem; }
+.track-card h3 { font-family: var(--font-head); font-size: 1rem; }
+.track-card p { margin-top: 8px; color: var(--gray); font-size: 0.82rem; }
+.track-card p b { color: var(--gold-light); }
+
+.league-dates { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.league-dates li {
+  display: flex;
+  flex-direction: column;
+  padding: 14px 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.league-dates b { font-family: var(--font-head); font-size: 0.95rem; }
+.league-dates span { color: var(--gray-light); font-size: 0.85rem; }
+.league-dates em { color: var(--gold); font-size: 0.76rem; font-style: normal; }
+
+@media (max-width: 1000px) {
+  .ranking-grid-3 { grid-template-columns: 1fr; }
+  .tracks-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 768px) {
+  .preseason-calendar { grid-template-columns: 1fr; gap: 12px; }
+  .track-tabs a { padding: 9px 16px; }
+}
+@media (max-width: 480px) {
+  .tracks-grid { grid-template-columns: 1fr; }
+}
+
+.dashboard-grid-4 { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 768px) {
+  .dashboard-grid-4 { grid-template-columns: repeat(2, 1fr); }
+  .champ-nav-2x2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+  .champ-nav-2x2 .champ-nav-link { text-align: center; }
+  .championship-toolbar-inner:has(.champ-nav-2x2) { border-radius: 20px; }
+}
+
+/* Phone: each driver is a block with the three tracks side by side. */
+@media (max-width: 640px) {
+  .preseason-table { min-width: 0; display: block; }
+  .preseason-table thead { display: none; }
+  .preseason-table tbody { display: block; }
+  .preseason-table tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .standings-table.preseason-table tr td { padding: 0; border: 0; background: none; }
+  .preseason-table td:first-child { flex: 0 0 40px; }
+  .preseason-table .pilot-cell { flex: 1 1 calc(100% - 110px); min-width: 0; max-width: none; white-space: normal; }
+  .preseason-table .pts-total { flex: 0 0 60px; text-align: right; }
+  .preseason-table .pre-track { flex: 0 0 33.333%; margin-top: 10px; }
+  .preseason-table .pre-track::before {
+    content: attr(data-track);
+    display: block;
+    margin-bottom: 2px;
+    font-size: 0.7rem;
+    color: var(--gray);
+  }
+  .preseason-table .pre-state { flex: 1 1 100%; margin-top: 8px; }
+  .preseason-table .pre-state[data-complete="true"] { display: none; }
+  .preseason-table tr.pre-divider { background: rgba(232, 25, 44, 0.09); }
+  .standings-table.preseason-table .pre-divider td:first-child { flex: 1 1 100%; padding: 0; }
+}
+
+/* Only rendered against the local database (NEXT_PUBLIC_LOCAL_ADMIN). */
+.local-note {
+  padding: 8px 16px;
+  text-align: center;
+  font-size: 0.8rem;
+  color: #111;
+  background: var(--gold);
 }

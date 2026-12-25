@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { seasonFromParam, withSeason } from "@/lib/season";
 
 const MAIN_LINKS = [
   ["/", "Inicio"],
@@ -11,13 +12,15 @@ const MAIN_LINKS = [
   ["/resultados", "Resultados"],
 ] as const;
 
+const PRESEASON_LINK = ["/pretemporada", "Pretemporada"] as const;
+
 const MORE_LINKS = [
   ["/pilotos", "Pilotos"],
   ["/equipos", "Equipos"],
   ["/debrief", "Debrief"],
   ["/dotd", "DOTD"],
   ["/penalizaciones", "Penalizaciones"],
-  ["/trazado", "Trazado"],
+  ["/trazado", "Pistas"],
   ["/media", "Media"],
 ] as const;
 
@@ -33,6 +36,13 @@ function isActive(pathname: string, href: string): boolean {
 
 export function Navbar() {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const season = seasonFromParam(searchParams.get("temporada"));
+  const hrefFor = (href: string) => withSeason(href, season);
+  const mainLinks =
+    season === "2027"
+      ? ([...MAIN_LINKS.slice(0, 1), PRESEASON_LINK, ...MAIN_LINKS.slice(1)] as const)
+      : MAIN_LINKS;
   const [open, setOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const moreRef = useRef<HTMLLIElement>(null);
@@ -60,7 +70,7 @@ export function Navbar() {
   return (
     <nav className="navbar">
       <div className="container">
-        <Link href="/" className="navbar-logo" onClick={closeMenu}>
+        <Link href={hrefFor("/")} className="navbar-logo" onClick={closeMenu}>
           <div className="navbar-logo-text">
             GKD
             <br />
@@ -68,10 +78,10 @@ export function Navbar() {
           </div>
         </Link>
         <ul className={`navbar-links${open ? " open" : ""}`} id="navbar-links">
-          {MAIN_LINKS.map(([href, label]) => (
+          {mainLinks.map(([href, label]) => (
             <li key={href}>
               <Link
-                href={href}
+                href={hrefFor(href)}
                 className={isActive(pathname, href) ? "active" : undefined}
                 onClick={closeMenu}
               >
@@ -97,7 +107,7 @@ export function Navbar() {
                 {MORE_LINKS.map(([href, label]) => (
                   <li key={href}>
                     <Link
-                      href={href}
+                      href={hrefFor(href)}
                       className={isActive(pathname, href) ? "active" : undefined}
                       onClick={closeMenu}
                     >
@@ -111,7 +121,7 @@ export function Navbar() {
           {MORE_LINKS.map(([href, label]) => (
             <li key={`m-${href}`} className="navbar-more-mobile">
               <Link
-                href={href}
+                href={hrefFor(href)}
                 className={isActive(pathname, href) ? "active" : undefined}
                 onClick={closeMenu}
               >

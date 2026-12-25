@@ -10,6 +10,7 @@ import type {
   DriverStandingRow,
   TeamStandingRow,
 } from "@/lib/scoring/types";
+import type { SeasonView } from "@/lib/season";
 import type { VueltaRapidaRow } from "@/lib/vuelta-rapida";
 
 export type ShareFormat = "story" | "post";
@@ -143,8 +144,9 @@ export function buildDriversShare(
 }
 
 export function buildTeamsShare(
-  rows: TeamStandingRow[],
-  cat: Category,
+  rows: Array<Pick<TeamStandingRow, "rank" | "escuderia" | "totalPoints"> & { variation?: number | null }>,
+  /** "EQUIPOS F1", "ESCUDERÍAS"... */
+  subtitle: string,
   teamPhotos: Record<string, string>,
   format: ShareFormat,
   highlightTeam?: string | null
@@ -162,9 +164,9 @@ export function buildTeamsShare(
   const picked = selectRowsWithContext(all, highlight?.rank ?? null, MAX_TABLE_ROWS[format]);
   return {
     title: "STANDINGS",
-    subtitle: `EQUIPOS ${cat}`,
+    subtitle,
     valueLabel: "PTS",
-    labelHeader: "EQUIPO",
+    labelHeader: subtitle === "ESCUDERÍAS" ? "ESCUDERÍA" : "EQUIPO",
     rows: picked.rows,
     highlight,
     truncated: picked.truncated,
@@ -176,7 +178,8 @@ export function buildVrShare(
   photos: Record<string, string>,
   escuderias: Record<string, string>,
   format: ShareFormat,
-  highlightAlias?: string | null
+  highlightAlias?: string | null,
+  subtitle = "RANKING GKD"
 ): StandingsShare {
   const leaderTime = rows.find((r) => r.rank === 1)?.time ?? null;
   const all: ShareRow[] = rows.map((r) => ({
@@ -198,7 +201,7 @@ export function buildVrShare(
   const picked = selectRowsWithContext(all, highlight?.rank ?? null, MAX_TABLE_ROWS[format]);
   return {
     title: "VUELTA RÁPIDA",
-    subtitle: "RANKING GKD",
+    subtitle,
     valueLabel: "TIEMPO",
     labelHeader: "PILOTO",
     rows: picked.rows,
@@ -253,7 +256,8 @@ export function buildDriverProfile(
   vueltaRapida: VueltaRapidaRow[],
   photos: Record<string, string>,
   alias: string,
-  data?: ChampionshipData
+  data?: ChampionshipData,
+  season: SeasonView = "2026"
 ): DriverProfileShare | null {
   const inF1 = driversF1.find((d) => d.alias === alias);
   const inF2 = driversF2.find((d) => d.alias === alias);
@@ -266,13 +270,18 @@ export function buildDriverProfile(
     photo: photos[alias] ?? null,
     escuderia: row.escuderia === "RD" ? null : row.escuderia,
     category,
-    categoryLabel: category === "F1" ? "F1 MODERNA" : "F1 CLÁSICA",
+    categoryLabel:
+      season === "2027" ? category : category === "F1" ? "F1 MODERNA" : "F1 CLÁSICA",
     champRank: row.rank,
     variation: row.variation ?? null,
     totalPoints: fmtSharePts(row.totalPoints),
     bestTime: fmtShareTime(vr?.time ?? row.bestTime),
     vrRank: vr?.rank ?? null,
-    vrLabel: vr ? `${ordinalEs(vr.rank)} mejor tiempo GKD` : null,
+    vrLabel: vr
+      ? season === "2027"
+        ? `${ordinalEs(vr.rank)} en Speedpark`
+        : `${ordinalEs(vr.rank)} mejor tiempo GKD`
+      : null,
     positionsGained: data ? lastOfficialPositionsGained(data, row.driverId) : null,
   };
 }

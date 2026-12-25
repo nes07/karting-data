@@ -1,12 +1,27 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { compactGridPositions } from "@/lib/karteando-quali";
-import { dedupeLapTimes } from "@/lib/lap-times";
-import { CHAMPIONSHIP_MONTHS } from "@/lib/championship-months";
+import { CHAMPIONSHIP_MONTHS, monthLabelOf, monthsForSeason } from "@/lib/championship-months";
+import { deleteLapTimes, saveLapTimes } from "@/lib/lap-times-db";
 import { parseRaceStart } from "@/lib/race-datetime";
 import { START_TIME_MIGRATION_SQL } from "@/lib/races-schema";
+import { invalidF1Reserves } from "@/lib/reserves";
+import {
+  categoryTitle,
+  CURRENT_SEASON,
+  seasonOfDate,
+  STAGE_LABELS,
+  stageOf,
+  trackById,
+  trackIdOf,
+  TRACKS,
+  type RaceStage,
+  type SeasonView,
+  type TrackId,
+} from "@/lib/season";
 
 type Category = "F1" | "F2";
 
@@ -21,6 +36,7 @@ interface TeamOpt {
   category: Category;
   driver1_id: string | null;
   driver2_id: string | null;
+  season?: number;
 }
 interface RaceRow {
   id: string;
@@ -28,6 +44,9 @@ interface RaceRow {
   month_label: string;
   is_official: boolean;
   start_time: string;
+  /** Missing until migration 0011 runs. */
+  track?: string;
+  stage?: string;
 }
 interface ResultDraft {
   driverId: string;
@@ -53,8 +72,10 @@ export default function RacesAdminPage() {
   const calendarFormRef = useRef<HTMLDivElement>(null);
 
   const [drivers, setDrivers] = useState<DriverOpt[]>([]);
-  const [teams, setTeams] = useState<TeamOpt[]>([]);
+  const [allTeams, setAllTeams] = useState<TeamOpt[]>([]);
   const [races, setRaces] = useState<RaceRow[]>([]);
+  /** When the list was read, to tell which race is next. */
+  const [loadedAt, setLoadedAt] = useState(0);
   const [counts, setCounts] = useState<Map<string, number>>(new Map());
 
   const [editing, setEditing] = useState<RaceRow | null>(null);
@@ -67,6 +88,9 @@ export default function RacesAdminPage() {
   const [loading, setLoading] = useState(false);
   const [msg, setMsg] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
 
+  const [season, setSeason] = useState<SeasonView>(CURRENT_SEASON);
+  const [calTrack, setCalTrack] = useState<TrackId>("speedpark");
+  const [calStage, setCalStage] = useState<RaceStage>("league");
   const [calId, setCalId] = useState<string | null>(null);
   const [calDate, setCalDate] = useState("");
   const [calMonth, setCalMonth] = useState("");
@@ -77,6 +101,11 @@ export default function RacesAdminPage() {
   const aliasById = useMemo(
     () => new Map(drivers.map((d) => [d.id, d.alias])),
     [drivers]
+  );
+  /** Teams of the season being shown: a 2026 race keeps its 2026 seats. */
+  const teams = useMemo(
+    () => allTeams.filter((t) => String(t.season ?? 2026) === season),
+    [allTeams, season]
   );
   const officialIds = useMemo(() => {
     const m: Record<Category, Set<string>> = { F1: new Set(), F2: new Set() };
@@ -100,29 +129,35 @@ export default function RacesAdminPage() {
   );
 
   const calendarRaces = useMemo(
-    () => [...races].sort((a, b) => a.date.localeCompare(b.date)),
-    [races]
+    () =>
+      races
+        .filter((r) => seasonOfDate(r.date) === season)
+        .sort((a, b) => a.date.localeCompare(b.date)),
+    [races, season]
   );
 
   const nextCountdownId = useMemo(() => {
-    const now = Date.now();
     const upcoming = calendarRaces
-      .filter((r) => r.is_official)
+      .filter((r) => r.is_official || stageOf(r.stage) === "preseason")
       .map((r) => ({
         id: r.id,
         at: parseRaceStart(r.date, r.start_time ?? "12:00:00").getTime(),
       }))
-      .filter((r) => r.at > now)
+      .filter((r) => r.at > loadedAt)
       .sort((a, b) => a.at - b.at);
     return upcoming[0]?.id ?? null;
-  }, [calendarRaces]);
+  }, [calendarRaces, loadedAt]);
 
   const missingMonths = useMemo(
     () =>
-      CHAMPIONSHIP_MONTHS.filter(
-        (m) => !races.some((r) => r.month_label.toLowerCase() === m.toLowerCase())
-      ),
-    [races]
+      // 2027 months can have several dates or none, so nothing is "missing".
+      season === "2027"
+        ? []
+        : CHAMPIONSHIP_MONTHS.filter(
+            (m) =>
+              !calendarRaces.some((r) => r.month_label.toLowerCase() === m.toLowerCase())
+          ),
+    [calendarRaces, season]
   );
 
   const loadAll = useCallback(async () => {
@@ -133,8 +168,9 @@ export default function RacesAdminPage() {
       supabase.from("race_results").select("race_id"),
     ]);
     setDrivers(d.data ?? []);
-    setTeams(t.data ?? []);
+    setAllTeams(t.data ?? []);
     setRaces(r.data ?? []);
+    setLoadedAt(Date.now());
     const c = new Map<string, number>();
     for (const row of res.data ?? []) {
       c.set(row.race_id, (c.get(row.race_id) ?? 0) + 1);
@@ -165,6 +201,8 @@ export default function RacesAdminPage() {
     setCalMonth(race.month_label);
     setCalTime((race.start_time ?? "12:00:00").slice(0, 5));
     setCalOfficial(race.is_official);
+    setCalTrack(trackIdOf(race.track));
+    setCalStage(stageOf(race.stage));
     setMsg(null);
     setEditing(null);
     requestAnimationFrame(() => {
@@ -188,11 +226,17 @@ export default function RacesAdminPage() {
     setCalMonth("");
     setCalTime("12:00");
     setCalOfficial(true);
+    setCalTrack("speedpark");
+    setCalStage("league");
   }
 
   async function saveCalendar() {
     if (!calDate || !calMonth.trim()) {
       setMsg({ kind: "err", text: "Indica fecha y mes (ej. Diciembre)." });
+      return;
+    }
+    if (seasonOfDate(calDate) !== season) {
+      setMsg({ kind: "err", text: `Esa fecha no es de la temporada ${season}.` });
       return;
     }
     setLoading(true);
@@ -207,6 +251,8 @@ export default function RacesAdminPage() {
           monthLabel: calMonth.trim(),
           startTime: calTime,
           isOfficial: calOfficial,
+          track: calTrack,
+          stage: calStage,
         }),
       });
       const data = await res.json();
@@ -304,6 +350,16 @@ export default function RacesAdminPage() {
       });
       return;
     }
+    const broken = invalidF1Reserves(editing.date, clean, teams);
+    if (broken.length > 0) {
+      setMsg({
+        kind: "err",
+        text: `En F1 solo reemplaza alguien de la misma escudería: ${broken
+          .map((id) => aliasById.get(id))
+          .join(", ")}.`,
+      });
+      return;
+    }
     setLoading(true);
     setMsg(null);
     try {
@@ -335,21 +391,15 @@ export default function RacesAdminPage() {
         if (ins.error) throw new Error(ins.error.message);
 
         // Keep Vuelta Rápida in sync — it reads lap_times, not race_results.
-        const lapRows = dedupeLapTimes(
+        const lapErr = await saveLapTimes(
+          supabase,
+          editing.date,
+          trackIdOf(editing.track),
           clean
             .filter((r) => r.bestTime != null)
             .map((r) => ({ driverId: r.driverId, bestTime: r.bestTime! }))
-        ).map((r) => ({
-          driver_id: r.driverId,
-          session_date: editing.date,
-          best_time: r.bestTime,
-        }));
-        if (lapRows.length > 0) {
-          const lt = await supabase.from("lap_times").upsert(lapRows, {
-            onConflict: "driver_id,session_date",
-          });
-          if (lt.error) throw new Error(lt.error.message);
-        }
+        );
+        if (lapErr) throw new Error(lapErr);
       }
 
       const delDotd = await supabase.from("dotd").delete().eq("race_id", editing.id);
@@ -379,15 +429,15 @@ export default function RacesAdminPage() {
 
   async function removeRace(race: RaceRow) {
     const ok = window.confirm(
-      `¿Eliminar la fecha ${race.month_label} (${race.date}) con TODOS sus resultados, DOTD y tiempos? Esta acción no se puede deshacer.`
+      `¿Eliminar la fecha ${race.month_label} (${race.date}, ${trackById(trackIdOf(race.track)).name}) con TODOS sus resultados, DOTD y tiempos? Esta acción no se puede deshacer.`
     );
     if (!ok) return;
     setLoading(true);
     setMsg(null);
     try {
-      // lap_times are keyed by date (no FK cascade from races).
-      const lt = await supabase.from("lap_times").delete().eq("session_date", race.date);
-      if (lt.error) throw new Error(lt.error.message);
+      // lap_times are keyed by date and venue (no FK cascade from races).
+      const lapErr = await deleteLapTimes(supabase, race.date, trackIdOf(race.track));
+      if (lapErr) throw new Error(lapErr);
       const del = await supabase.from("races").delete().eq("id", race.id);
       if (del.error) throw new Error(del.error.message);
       if (editing?.id === race.id) setEditing(null);
@@ -424,22 +474,40 @@ export default function RacesAdminPage() {
       )}
       {msg && <div className={`admin-msg ${msg.kind}`}>{msg.text}</div>}
 
+      <div className="admin-seg" role="group" aria-label="Temporada">
+        {(["2026", "2027"] as const).map((y) => (
+          <button
+            key={y}
+            type="button"
+            aria-pressed={y === season}
+            onClick={() => {
+              setSeason(y);
+              setEditing(null);
+              setMsg(null);
+              resetCalendarForm();
+            }}
+          >
+            {y}
+          </button>
+        ))}
+      </div>
+
       <div className="admin-card">
-        <h2>📅 Calendario del campeonato</h2>
-        <p style={{ color: "var(--gray)", fontSize: "0.85rem", marginBottom: 16 }}>
-          Edita cualquier fecha del campeonato — incluida la del countdown del home (ej.{" "}
-          <strong>Julio</strong>). Cambia día, hora de largada o si cuenta como oficial.
-          Haz clic en una fila o en <em>Editar fecha</em>.
+        <h2>Calendario {season}</h2>
+        <p className="admin-hint" style={{ marginTop: 0 }}>
+          Haz clic en una fila para cambiar día, hora o pista. La cuenta
+          regresiva del inicio apunta a la que dice «Próxima».
         </p>
 
-        <table className="admin-table" style={{ marginBottom: 16 }}>
+        <div className="admin-scroll" style={{ marginBottom: 16 }}>
+        <table className="admin-table">
           <thead>
             <tr>
               <th>Mes</th>
               <th>Fecha</th>
               <th>Hora</th>
-              <th>Oficial</th>
-              <th>Countdown</th>
+              <th>Pista</th>
+              <th>Tipo</th>
               <th>Resultados</th>
               <th></th>
             </tr>
@@ -458,17 +526,17 @@ export default function RacesAdminPage() {
                 <td>{r.month_label}</td>
                 <td>{r.date}</td>
                 <td>{(r.start_time ?? "12:00:00").slice(0, 5)}</td>
-                <td>{r.is_official ? "Sí" : "No"}</td>
+                <td>{trackById(trackIdOf(r.track)).short}</td>
                 <td>
-                  {r.is_official && r.id === nextCountdownId ? (
-                    <span style={{ color: "var(--gold)", fontWeight: 600 }}>Próxima carrera</span>
-                  ) : (
-                    "—"
+                  {STAGE_LABELS[stageOf(r.stage)]}
+                  {stageOf(r.stage) === "league" && !r.is_official ? " (no oficial)" : ""}
+                  {r.id === nextCountdownId && (
+                    <span style={{ color: "var(--gold)", fontWeight: 600 }}> · Próxima</span>
                   )}
                 </td>
-                <td>{counts.get(r.id) ?? 0}</td>
+                <td>{stageOf(r.stage) === "preseason" ? "—" : counts.get(r.id) ?? 0}</td>
                 <td onClick={(e) => e.stopPropagation()}>
-                  <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                  <div style={{ display: "flex", gap: 6 }}>
                     <button
                       className="admin-btn secondary"
                       disabled={loading}
@@ -476,6 +544,14 @@ export default function RacesAdminPage() {
                     >
                       Editar fecha
                     </button>
+                    {stageOf(r.stage) === "preseason" && (
+                      <Link
+                        className="admin-btn secondary"
+                        href={`/admin/practice?date=${r.date}&track=${trackIdOf(r.track)}`}
+                      >
+                        Tiempos
+                      </Link>
+                    )}
                     {(counts.get(r.id) ?? 0) > 0 && (
                       <button
                         className="admin-btn secondary"
@@ -505,6 +581,7 @@ export default function RacesAdminPage() {
             )}
           </tbody>
         </table>
+        </div>
 
         {missingMonths.length > 0 && (
           <div style={{ marginBottom: 16 }}>
@@ -539,6 +616,21 @@ export default function RacesAdminPage() {
           </h3>
           <div style={{ display: "grid", gap: 12, maxWidth: 480 }}>
             <div className="admin-field">
+              <label>Fecha</label>
+              <input
+                type="date"
+                className="admin-input"
+                value={calDate}
+                min={`${season}-01-01`}
+                max={`${season}-12-31`}
+                onChange={(e) => {
+                  setCalDate(e.target.value);
+                  // The label follows the date unless it is an existing race.
+                  if (!calId && e.target.value) setCalMonth(monthLabelOf(e.target.value));
+                }}
+              />
+            </div>
+            <div className="admin-field">
               <label>Mes (etiqueta)</label>
               <select
                 className="admin-select"
@@ -546,22 +638,51 @@ export default function RacesAdminPage() {
                 onChange={(e) => setCalMonth(e.target.value)}
               >
                 <option value="">— Mes —</option>
-                {CHAMPIONSHIP_MONTHS.map((m) => (
+                {monthsForSeason(season).map((m) => (
                   <option key={m} value={m}>
                     {m}
                   </option>
                 ))}
               </select>
             </div>
-            <div className="admin-field">
-              <label>Fecha</label>
-              <input
-                type="date"
-                className="admin-input"
-                value={calDate}
-                onChange={(e) => setCalDate(e.target.value)}
-              />
-            </div>
+            {season === "2027" && (
+              <>
+                <div className="admin-field">
+                  <label>Pista</label>
+                  <select
+                    className="admin-select"
+                    value={calTrack}
+                    onChange={(e) => {
+                      const next = trackIdOf(e.target.value);
+                      setCalTrack(next);
+                      if (next === "sportkart390") setCalStage("closing");
+                      else if (calStage === "closing") setCalStage("league");
+                    }}
+                  >
+                    {TRACKS.map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="admin-field">
+                  <label>Tipo</label>
+                  <select
+                    className="admin-select"
+                    value={calStage}
+                    disabled={calTrack === "sportkart390"}
+                    onChange={(e) => setCalStage(stageOf(e.target.value))}
+                  >
+                    <option value="league">Liga (suma puntos)</option>
+                    <option value="preseason">Pretemporada (clasificatoria)</option>
+                    {calTrack === "sportkart390" && (
+                      <option value="closing">Cierre (no suma)</option>
+                    )}
+                  </select>
+                </div>
+              </>
+            )}
             <div className="admin-field">
               <label>Hora de largada</label>
               <input
@@ -571,14 +692,16 @@ export default function RacesAdminPage() {
                 onChange={(e) => setCalTime(e.target.value)}
               />
             </div>
+            {calStage === "league" && (
             <label style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer" }}>
               <input
                 type="checkbox"
                 checked={calOfficial}
                 onChange={(e) => setCalOfficial(e.target.checked)}
               />
-              Carrera oficial (aparece en countdown del home)
+              Carrera oficial (suma puntos y aparece en la cuenta regresiva)
             </label>
+            )}
           </div>
           <div style={{ display: "flex", gap: 8, marginTop: 16, flexWrap: "wrap" }}>
             <button className="admin-btn" disabled={loading} onClick={saveCalendar}>
@@ -602,7 +725,7 @@ export default function RacesAdminPage() {
           {(["F1", "F2"] as const).map((cat) => (
             <div key={cat} style={{ marginBottom: 24 }}>
               <h2 style={{ color: "var(--gold)" }}>
-                {cat === "F1" ? "🏎 New Era — F1" : "🏁 Era Antigua — F2"}
+                {categoryTitle(cat, season)}
               </h2>
               <table className="admin-table">
                 <thead>
@@ -741,7 +864,7 @@ export default function RacesAdminPage() {
           {(["F1", "F2"] as const).map((cat) => (
             <div key={cat} style={{ marginBottom: 16 }}>
               <div className="admin-field">
-                <label>DOTD — {cat === "F1" ? "F1 Moderna" : "F1 Clásica"}</label>
+                <label>DOTD — {categoryTitle(cat, season)}</label>
                 <select
                   className="admin-select"
                   value={dotd[cat].driverId}

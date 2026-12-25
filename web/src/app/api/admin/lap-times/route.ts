@@ -2,11 +2,17 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getAdminUser } from "@/lib/admin";
 import { dedupeLapTimes } from "@/lib/lap-times";
+import { deleteLapTimes, saveLapTimes } from "@/lib/lap-times-db";
 import { revalidatePublicSite } from "@/lib/revalidate-public";
+import { isTrackId, trackIdOf } from "@/lib/season";
 
 interface Body {
   sessionDate: string;
+  /** Venue; defaults to Speedpark. */
+  track?: string;
   lapTimes: Array<{ driverId: string; bestTime: number }>;
+  /** Drivers whose saved lap for this date and venue must be deleted. */
+  removed?: string[];
   mappings?: Array<{ webName: string; driverId: string }>;
 }
 
@@ -17,22 +23,34 @@ export async function POST(request: Request) {
   }
 
   const body: Body = await request.json();
-  if (!body.sessionDate || !body.lapTimes?.length) {
+  const laps = body.lapTimes ?? [];
+  const removed = body.removed ?? [];
+  if (!body.sessionDate || (laps.length === 0 && removed.length === 0)) {
     return NextResponse.json({ error: "Datos incompletos" }, { status: 400 });
+  }
+  if (body.track && !isTrackId(body.track)) {
+    return NextResponse.json({ error: "Pista desconocida" }, { status: 400 });
+  }
+  if (laps.some((l) => !(l.bestTime > 0 && l.bestTime < 999))) {
+    return NextResponse.json({ error: "Hay tiempos inválidos" }, { status: 400 });
   }
 
   const supabase = await createClient();
-  const lapRows = dedupeLapTimes(body.lapTimes).map((t) => ({
-    driver_id: t.driverId,
-    session_date: body.sessionDate,
-    best_time: t.bestTime,
-  }));
+  const track = trackIdOf(body.track);
 
-  const { error } = await supabase.from("lap_times").upsert(lapRows, {
-    onConflict: "driver_id,session_date",
-  });
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  const saveErr = await saveLapTimes(supabase, body.sessionDate, track, laps);
+  if (saveErr) {
+    return NextResponse.json({ error: saveErr }, { status: 500 });
+  }
+  const kept = new Set(laps.map((l) => l.driverId));
+  const delErr = await deleteLapTimes(
+    supabase,
+    body.sessionDate,
+    track,
+    removed.filter((id) => !kept.has(id))
+  );
+  if (delErr) {
+    return NextResponse.json({ error: delErr }, { status: 500 });
   }
 
   if (body.mappings?.length) {
@@ -46,5 +64,5 @@ export async function POST(request: Request) {
   }
 
   revalidatePublicSite();
-  return NextResponse.json({ ok: true, count: lapRows.length });
+  return NextResponse.json({ ok: true, count: dedupeLapTimes(laps).length });
 }

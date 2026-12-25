@@ -39,6 +39,10 @@
  *                           pilots mid-season never erases points already
  *                           earned. Results without a snapshot fall back to
  *                           the current seat holders.
+ *
+ * Season 2027 changes three things through ScoringConfig: the N+9 scale
+ * (gridSize), no participation point and no worst-result drop. Escuderías of
+ * four add up their F1 and F2 pairs (computeSquadStandings).
  */
 
 import {
@@ -51,16 +55,30 @@ import {
   Race,
   RaceResult,
   ScoringConfig,
+  SquadStandingRow,
   Team,
   TeamRaceCell,
   TeamStandingRow,
 } from "./types";
+
+/** Extra over the linear scale for the first five finishers (2027). */
+const FRONT_BONUS = [9, 6, 4, 2, 1];
+
+/**
+ * 2027 scale for a field of `size`: N+9 for the winner, 1 for the last.
+ * With 16: 25, 21, 18, 15, 13, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1.
+ */
+export function gridPoints(position: number, size: number): number {
+  if (position < 1 || position > size) return 0;
+  return size + 1 - position + (FRONT_BONUS[position - 1] ?? 0);
+}
 
 export function positionPoints(
   position: number,
   category: Category,
   config: ScoringConfig
 ): number {
+  if (config.gridSize != null) return gridPoints(position, config.gridSize);
   return Math.max(0, config.maxPoints[category] + 1 - position);
 }
 
@@ -125,9 +143,11 @@ const DROP_WORST_MIN_RACES = 2;
  */
 function applyWorstDrop(
   byDriver: Map<string, DriverAggregate>,
-  raceCount: number
+  raceCount: number,
+  config: ScoringConfig
 ): Map<string, string> {
   const droppedRace = new Map<string, string>();
+  if (config.dropWorst === false) return droppedRace;
   if (raceCount < DROP_WORST_MIN_RACES) return droppedRace;
 
   for (const agg of byDriver.values()) {
@@ -276,7 +296,7 @@ export function computeDriverStandings(
   const races = completedRaces(data.races, results, category);
 
   const current = aggregateDrivers(races, results, dotd, penalties, teams, category, config);
-  applyWorstDrop(current, races.length);
+  applyWorstDrop(current, races.length, config);
   const currentRanks = rankMap(current);
 
   // Previous standings: exclude the latest completed race entirely.
@@ -291,7 +311,7 @@ export function computeDriverStandings(
     category,
     config
   );
-  applyWorstDrop(previous, prevRaces.length);
+  applyWorstDrop(previous, prevRaces.length, config);
   const previousRanks = rankMap(previous);
 
   // Official escudería lookup: current seats first, then the snapshot team of
@@ -553,7 +573,7 @@ export function computeTeamStandings(
   // Teams inherit their pilots' worst-result drops: recompute the drivers'
   // aggregation to know which race each pilot dropped.
   const driverAggs = aggregateDrivers(races, results, dotd, penalties, teams, category, config);
-  const droppedByDriver = applyWorstDrop(driverAggs, races.length);
+  const droppedByDriver = applyWorstDrop(driverAggs, races.length, config);
 
   const current = aggregateTeams(
     teams, races, results, dotd, penalties, category, config, droppedByDriver
@@ -568,7 +588,7 @@ export function computeTeamStandings(
   const prevDriverAggs = aggregateDrivers(
     prevRaces, prevResults, prevDotd, prevPenalties, teams, category, config
   );
-  const prevDroppedByDriver = applyWorstDrop(prevDriverAggs, prevRaces.length);
+  const prevDroppedByDriver = applyWorstDrop(prevDriverAggs, prevRaces.length, config);
   const previous = aggregateTeams(
     teams,
     prevRaces,
@@ -610,4 +630,52 @@ export function computeTeamStandings(
   });
 
   return rows.sort((a, b) => a.rank - b.rank);
+}
+
+/** Escuderías of four (2027): the F1 pair plus the F2 pair with the same name. */
+export function computeSquadStandings(
+  teamsF1: TeamStandingRow[],
+  teamsF2: TeamStandingRow[]
+): SquadStandingRow[] {
+  const names = [...new Set([...teamsF1, ...teamsF2].map((t) => t.escuderia))];
+  const rows = names.map((escuderia) => {
+    const f1 = teamsF1.find((t) => t.escuderia === escuderia) ?? null;
+    const f2 = teamsF2.find((t) => t.escuderia === escuderia) ?? null;
+    const pair = [f1, f2].filter((t): t is TeamStandingRow => t != null);
+
+    const races = new Map<string, SquadStandingRow["races"][number]>();
+    for (const cell of pair.flatMap((t) => t.races)) {
+      const cur = races.get(cell.raceId);
+      if (cur) cur.points += cell.points;
+      else {
+        races.set(cell.raceId, {
+          raceId: cell.raceId,
+          monthLabel: cell.monthLabel,
+          points: cell.points,
+        });
+      }
+    }
+    const averages = pair.map((t) => t.posProm).filter((p): p is number => p != null);
+    const times = pair.map((t) => t.bestTime).filter((t): t is number => t != null);
+    return {
+      rank: 0,
+      escuderia,
+      f1,
+      f2,
+      pointsF1: f1?.totalPoints ?? 0,
+      pointsF2: f2?.totalPoints ?? 0,
+      totalPoints: pair.reduce((s, t) => s + t.totalPoints, 0),
+      races: [...races.values()],
+      posProm:
+        averages.length > 0
+          ? averages.reduce((s, p) => s + p, 0) / averages.length
+          : null,
+      bestTime: times.length > 0 ? Math.min(...times) : null,
+    };
+  });
+  rows.sort((a, b) => compareStandings(a, b) || a.escuderia.localeCompare(b.escuderia));
+  rows.forEach((r, i) => {
+    r.rank = i + 1;
+  });
+  return rows;
 }

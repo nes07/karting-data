@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { ShareButton } from "./ShareButton";
 import { CONSTRUCTOR_COLORS } from "@/lib/constants";
+import { seasonOfDate, withSeason } from "@/lib/season";
 import type { PublishedDebrief } from "@/lib/debrief/load";
 import type {
   BattleFact,
@@ -41,7 +42,7 @@ export function DebriefPhotoStrip({
 
 export function DebriefCard({ item }: { item: PublishedDebrief }) {
   return (
-    <Link href={`/debrief/${item.date}`} className="debrief-card">
+    <Link href={withSeason(`/debrief/${item.date}`, seasonOfDate(item.date))} className="debrief-card">
       <span className="tag">{item.monthLabel}</span>
       <h2>{item.title}</h2>
       <p>{item.excerpt}</p>
@@ -562,7 +563,7 @@ export function DebriefArticleView({
         <div className="debrief-block-inner debrief-head">
           <div className="debrief-kicker-row">
             <p className="debrief-kicker">
-              <Link href="/debrief">Debrief</Link>
+              <Link href={withSeason("/debrief", seasonOfDate(item.date))}>Debrief</Link>
               {" · "}
               {item.monthLabel} · {formatLongDate(item.date)}
             </p>

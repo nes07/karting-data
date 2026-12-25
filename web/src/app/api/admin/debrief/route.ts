@@ -1,10 +1,9 @@
 import { NextResponse } from "next/server";
 import { getAdminUser } from "@/lib/admin";
 import { createClient } from "@/lib/supabase/server";
-import { factsForRace, officialRacesWithResults } from "@/lib/debrief/load";
+import { allRacesWithResults, factsForRace } from "@/lib/debrief/load";
 import { writeDebriefArticle } from "@/lib/debrief/write";
 import type { DebriefArticle } from "@/lib/debrief/types";
-import { loadSiteData } from "@/lib/data";
 import { revalidatePath } from "next/cache";
 
 function revalidateDebrief(date?: string) {
@@ -17,9 +16,8 @@ export async function GET() {
   if (!admin) {
     return NextResponse.json({ error: "No autorizado" }, { status: 401 });
   }
-  const site = await loadSiteData();
   return NextResponse.json({
-    races: officialRacesWithResults(site.data),
+    races: await allRacesWithResults(),
     llm: Boolean(process.env.OPENAI_API_KEY),
   });
 }
@@ -133,8 +131,11 @@ export async function PATCH(request: Request) {
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
-  const site = await loadSiteData();
-  const date = site.data.races.find((r) => r.id === data.race_id)?.date;
-  revalidateDebrief(date);
+  const { data: race } = await supabase
+    .from("races")
+    .select("date")
+    .eq("id", data.race_id)
+    .maybeSingle();
+  revalidateDebrief(race?.date);
   return NextResponse.json({ ok: true, status: data.status });
 }
