@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GKD: pretemporada 2027</title>
+<meta name="description" content="Agrega las 12 fechas de la pretemporada a tu calendario.">
+<meta property="og:title" content="GKD: pretemporada 2027">
+<meta property="og:description" content="Agrega las 12 fechas de la pretemporada a tu calendario.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0b0c0f">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23e8192c'/><path d='M8 8h8v8H8zM16 16h8v8h-8z' fill='white'/></svg>">
+<style>
+  @font-face { font-family: 'Microgramma'; src: url('/fonts/microgramma-d-extended-bold.otf') format('opentype'); font-weight: 700; font-display: swap; }
+  :root {
+    --bg: #0b0c0f; --line: rgba(255,255,255,.12); --text: #f5f2ea; --muted: #a9aebc;
+    --gold: #e0b85a; --red: #d91628;
+    --head: 'Microgramma', 'Arial Narrow', Impact, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+  main { max-width: 480px; margin: 0 auto; padding: 40px 20px 56px; }
+  h1 { font: 700 26px/1.25 var(--head); }
+  h1 span { display: block; color: var(--gold); font-size: 15px; margin-bottom: 8px; }
+  .intro { color: var(--muted); margin: 12px 0 24px; }
+  .add { display: block; padding: 18px; border-radius: 12px; background: var(--red); color: #fff; text-align: center; text-decoration: none; font-weight: 700; font-size: 18px; }
+  .add:active { filter: brightness(.88); }
+  a:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+  .note { color: var(--muted); font-size: 14px; margin-top: 12px; }
+  h2 { font: 700 14px/1.3 var(--head); color: var(--gold); margin: 36px 0 4px; }
+  ul { list-style: none; }
+  li { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 12px; min-height: 60px; border-bottom: 1px solid var(--line); }
+  .day { font: 700 20px/1 var(--head); }
+  .tbd { color: var(--muted); }
+  li a { color: var(--text); font-size: 14px; padding: 12px 0; text-underline-offset: 3px; }
+  .file { margin-top: 32px; font-size: 14px; color: var(--muted); }
+  .file a { color: var(--text); }
+</style>
+</head>
+<body>
+<main>
+  <h1><span>GKD 2027</span>Fechas de pretemporada</h1>
+  <p class="intro">12 domingos, de enero a marzo. La hora está por confirmar.</p>
+  <a class="add" id="add" href="/calendario/gkd-2027.ics">Agregar a mi calendario</a>
+  <p class="note">Agrega las 12 de una vez. Cuando se confirmen la tercera pista y las horas, se actualizan en tu calendario.</p>
+  <div id="dates"></div>
+  <p class="file">¿No te funciona el botón? Agrega cada fecha en Google Calendar desde la lista, o <a href="/calendario/gkd-2027.ics" download>descarga el archivo</a>.</p>
+</main>
+<script>
+  const ICS = new URL('/calendario/gkd-2027.ics', location.href);
+  const feed = 'webcal://' + ICS.host + ICS.pathname;
+  const isApple = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
+  document.getElementById('add').href = isApple
+    ? feed
+    : 'https://calendar.google.com/calendar/render?cid=' + encodeURIComponent(feed);
+
+  const MONTHS = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+  const el = (tag, props, ...kids) => {
+    const node = Object.assign(document.createElement(tag), props);
+    node.append(...kids);
+    return node;
+  };
+
+  // The .ics is the only place the dates live, so the list can't drift from the calendar.
+  fetch(ICS).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }).then(text => {
+    const box = document.getElementById('dates');
+    let month, list;
+    for (const block of text.split('BEGIN:VEVENT').slice(1)) {
+      const get = key => (block.match(new RegExp('^' + key + '[^:\\r\\n]*:(.*)$', 'm')) || [])[1].trim();
+      const start = get('DTSTART'), end = get('DTEND'), track = get('LOCATION');
+      const m = Number(start.slice(4, 6)), d = Number(start.slice(6, 8));
+      if (m !== month) {
+        month = m;
+        list = el('ul', {});
+        box.append(el('h2', { textContent: MONTHS[m - 1] }), list);
+      }
+      const google = 'https://calendar.google.com/calendar/render?' + new URLSearchParams({
+        action: 'TEMPLATE', text: get('SUMMARY'), dates: start + '/' + end, location: track, details: get('DESCRIPTION'),
+      });
+      const link = el('a', { href: google, textContent: 'Agregar' });
+      link.setAttribute('aria-label', `Agregar ${track}, ${d} de ${MONTHS[m - 1].toLowerCase()}, a Google Calendar`);
+      list.append(el('li', {},
+        el('span', { className: 'day', textContent: d }),
+        el('span', { className: get('STATUS') === 'TENTATIVE' ? 'tbd' : '', textContent: track }),
+        link));
+    }
+  }).catch(() => {
+    document.getElementById('dates').append(el('p', { className: 'note', textContent: 'No se pudo cargar la lista de fechas. El botón y el archivo siguen disponibles.' }));
+  });
+</script>
+</body>
+</html>
