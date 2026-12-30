@@ -6,6 +6,11 @@ const nextConfig: NextConfig = {
       { source: "/standings", destination: "/standings/pilotos", permanent: true },
     ];
   },
+  async rewrites() {
+    return [
+      { source: "/calendario", destination: "/calendario/index.html" },
+    ];
+  },
 };
 
 export default nextConfig;
